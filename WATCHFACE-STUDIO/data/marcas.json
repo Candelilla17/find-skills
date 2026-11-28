@@ -7,8 +7,10 @@
     "resumen": "Apple no permite instalar esferas de terceros desde un archivo. Esta esfera sirve como referencia de diseño; las complicaciones solo se ofrecen dentro de una app nativa para iPhone.",
     "exportacion": ["PNG de referencia", "Imagen de presentación", "JSON del diseño"],
     "modelos": [
-      { "id": "apple-45", "nombre": "Apple Watch 45 mm", "forma": "rectangulo", "resolucion": { "ancho": 396, "alto": 484 } },
-      { "id": "apple-41", "nombre": "Apple Watch 41 mm", "forma": "rectangulo", "resolucion": { "ancho": 352, "alto": 430 } }
+      { "id": "apple-ultra", "nombre": "Apple Watch Ultra 49 mm", "forma": "rectangulo", "resolucion": { "ancho": 410, "alto": 502 } },
+      { "id": "apple-45", "nombre": "Apple Watch Series 45 mm", "forma": "rectangulo", "resolucion": { "ancho": 396, "alto": 484 } },
+      { "id": "apple-41", "nombre": "Apple Watch Series 41 mm", "forma": "rectangulo", "resolucion": { "ancho": 352, "alto": 430 } },
+      { "id": "apple-se-44", "nombre": "Apple Watch SE 44 mm", "forma": "rectangulo", "resolucion": { "ancho": 368, "alto": 448 } }
     ]
   },
   {
@@ -19,8 +21,22 @@
     "resumen": "Los Galaxy Watch con Wear OS instalan esferas en su propio formato. Hace falta un generador específico para ese formato; el PNG y el JSON no se instalan directamente.",
     "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Formato Wear OS (pendiente)"],
     "modelos": [
-      { "id": "galaxy-44", "nombre": "Galaxy Watch 44 mm", "forma": "circulo", "resolucion": { "ancho": 450, "alto": 450 } },
-      { "id": "galaxy-40", "nombre": "Galaxy Watch 40 mm", "forma": "circulo", "resolucion": { "ancho": 396, "alto": 396 } }
+      { "id": "galaxy-classic-47", "nombre": "Galaxy Watch6 Classic 47 mm", "forma": "circulo", "resolucion": { "ancho": 480, "alto": 480 } },
+      { "id": "galaxy-44", "nombre": "Galaxy Watch6 44 mm", "forma": "circulo", "resolucion": { "ancho": 450, "alto": 450 } },
+      { "id": "galaxy-classic-43", "nombre": "Galaxy Watch6 Classic 43 mm", "forma": "circulo", "resolucion": { "ancho": 432, "alto": 432 } },
+      { "id": "galaxy-40", "nombre": "Galaxy Watch6 40 mm", "forma": "circulo", "resolucion": { "ancho": 396, "alto": 396 } }
+    ]
+  },
+  {
+    "id": "google",
+    "nombre": "Google Pixel Watch",
+    "sistema": "Wear OS",
+    "instalable": "pendiente",
+    "resumen": "Los Pixel Watch usan Wear OS. Sus esferas se instalan en el formato de Wear OS; hace falta un generador específico. El PNG y el JSON no se instalan directamente.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Formato Wear OS (pendiente)"],
+    "modelos": [
+      { "id": "pixel-watch-3-45", "nombre": "Pixel Watch 3 45 mm", "forma": "circulo", "resolucion": { "ancho": 396, "alto": 396 } },
+      { "id": "pixel-watch-2", "nombre": "Pixel Watch 2", "forma": "circulo", "resolucion": { "ancho": 384, "alto": 384 } }
     ]
   },
   {
@@ -32,6 +48,7 @@
     "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Formato Huawei (pendiente)"],
     "modelos": [
       { "id": "huawei-gt4-46", "nombre": "Huawei Watch GT 4 46 mm", "forma": "circulo", "resolucion": { "ancho": 466, "alto": 466 } },
+      { "id": "huawei-gt3-42", "nombre": "Huawei Watch GT 3 42 mm", "forma": "circulo", "resolucion": { "ancho": 390, "alto": 390 } },
       { "id": "huawei-fit", "nombre": "Huawei Watch Fit (pantalla rectangular)", "forma": "rectangulo", "resolucion": { "ancho": 456, "alto": 280 } }
     ]
   },
@@ -44,7 +61,43 @@
     "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Código Connect IQ (pendiente)"],
     "modelos": [
       { "id": "garmin-venu3", "nombre": "Garmin Venu 3", "forma": "circulo", "resolucion": { "ancho": 454, "alto": 454 } },
+      { "id": "garmin-fr265", "nombre": "Garmin Forerunner 265", "forma": "circulo", "resolucion": { "ancho": 416, "alto": 416 } },
+      { "id": "garmin-va5", "nombre": "Garmin vívoactive 5", "forma": "circulo", "resolucion": { "ancho": 390, "alto": 390 } },
+      { "id": "garmin-fr955", "nombre": "Garmin Forerunner 955", "forma": "circulo", "resolucion": { "ancho": 260, "alto": 260 } },
       { "id": "garmin-fenix7", "nombre": "Garmin Fenix 7", "forma": "circulo", "resolucion": { "ancho": 260, "alto": 260 } }
+    ]
+  },
+  {
+    "id": "amazfit",
+    "nombre": "Amazfit",
+    "sistema": "ZeppOS",
+    "instalable": "pendiente",
+    "resumen": "Las esferas de Amazfit se distribuyen con las herramientas de su sistema. Hace falta un generador específico; el PNG y el JSON no se instalan directamente.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Formato ZeppOS (pendiente)"],
+    "modelos": [
+      { "id": "amazfit-gtr4", "nombre": "Amazfit GTR 4", "forma": "circulo", "resolucion": { "ancho": 466, "alto": 466 } }
+    ]
+  },
+  {
+    "id": "xiaomi",
+    "nombre": "Xiaomi",
+    "sistema": "Sistema del fabricante",
+    "instalable": "desconocido",
+    "resumen": "El formato de instalación de las esferas de Xiaomi no está verificado en este proyecto. Confirma con el fabricante antes de vender una esfera para este modelo.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño"],
+    "modelos": [
+      { "id": "xiaomi-s1-active", "nombre": "Xiaomi Watch S1 Active", "forma": "circulo", "resolucion": { "ancho": 466, "alto": 466 } }
+    ]
+  },
+  {
+    "id": "fitbit",
+    "nombre": "Fitbit",
+    "sistema": "Fitbit OS",
+    "instalable": "desconocido",
+    "resumen": "El formato de instalación de las esferas de Fitbit no está verificado en este proyecto. Confirma con el fabricante antes de vender una esfera para este modelo.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño"],
+    "modelos": [
+      { "id": "fitbit-versa4", "nombre": "Fitbit Versa 4", "forma": "cuadrado", "resolucion": { "ancho": 336, "alto": 336 } }
     ]
   },
   {

@@ -365,3 +365,5 @@
 .chip-no { background: rgba(248, 113, 113, 0.15); color: #fca5a5; }
 .chip-pendiente { background: rgba(251, 191, 36, 0.14); color: #fde68a; }
 .chip-no_aplica { background: rgba(148, 163, 184, 0.15); color: var(--texto-suave); }
+
+.chip-desconocido { background: rgba(148, 163, 184, 0.15); color: var(--texto-suave); }

@@ -48,6 +48,7 @@ npm run test:e2e  # flujos completos en Chromium con Playwright
 - `02-editor`: carga de plantillas, agregar y deshacer, arrastre, flechas, bloqueo, zoom, fondos, imágenes y tipografías (válidas e inválidas), diseño en móvil.
 - `03-biblioteca`: guardar, recargar, exportar JSON y PNG, duplicar, importar (válido e inválido), abrir, eliminar.
 - `04-tienda`: validación de publicaciones, publicar y retirar, catálogo con filtro, ficha de producto, editar y eliminar.
+- `07-otros-modelos`: marca escrita a mano, adaptar un diseño a otro modelo sin cambiar el original, y compatibilidad de las marcas nuevas.
 - `06-marca-y-horas`: opción por marca y modelo, compatibilidad, horas y fechas nuevas, mensaje de ejemplo y persistencia.
 - `05-funciones-profesionales`: GPS, reloj de arena, track, edición de texto y color desde la barra, doble clic para editar, ajustes de imagen, imagen de presentación, ayuda con `?` y persistencia de los elementos nuevos.
 
@@ -111,9 +112,21 @@ Además de elegir solo el tipo de reloj, puedes empezar por la marca y el modelo
 | Samsung Galaxy Watch | Wear OS | Pendiente. Requiere un generador para el formato de Wear OS. |
 | Huawei Watch | HarmonyOS / LiteOS | Pendiente. Requiere las herramientas del fabricante. |
 | Garmin | Connect IQ | Pendiente. Requiere traducir el diseño a código Connect IQ (Monkey C). |
+| Google Pixel Watch | Wear OS | Pendiente. Requiere un generador para el formato de Wear OS. |
+| Amazfit | ZeppOS | Pendiente. Requiere las herramientas del fabricante. |
+| Xiaomi | Sistema del fabricante | No verificado. Confirma el formato con el fabricante. |
+| Fitbit | Fitbit OS | No verificado. Confirma el formato con el fabricante. |
 | Multiplataforma | Sin marca | No aplica. Diseño genérico con PNG y JSON. |
 
-Las resoluciones de cada modelo son de referencia. Confirma la ficha técnica antes de fabricar una esfera para venta. Los datos están en `data/marcas.json`.
+Las resoluciones de cada modelo son de referencia: se cargaron en el catálogo sin verificarlas contra la ficha técnica oficial. Confirma cada medida antes de fabricar una esfera para venta. Los datos están en `data/marcas.json`.
+
+### Otra marca o modelo
+
+Si tu reloj no está en la lista, usa el formulario "Otra marca o modelo" de la misma página. Escribes la marca, el modelo, la forma de la pantalla y la resolución. La esfera queda marcada como "no verificada": el proyecto no conoce su formato de instalación.
+
+### Adaptar a otro modelo
+
+Desde el editor, en la sección "Otros modelos", eliges cualquier modelo del catálogo y pulsas "Crear copia para este modelo". Se crea una copia guardada con la forma y resolución del modelo. Las posiciones se escalan por ejes y los tamaños con el factor menor, para que los elementos no se deformen. El diseño original no cambia.
 
 ## Flujo de uso
 

@@ -200,5 +200,12 @@ export function etiquetaInstalable(valor) {
     no: 'No instalable (solo referencia)',
     pendiente: 'Instalable con generador específico (pendiente)',
     no_aplica: 'Sin formato de instalación',
+    desconocido: 'No verificado: confirma el formato con el fabricante',
   }[valor] ?? 'Estado desconocido';
+}
+
+/** Nombre "marca · modelo" sin repetir la marca si el modelo ya la incluye (p. ej. "Apple Watch Series 45 mm"). */
+export function etiquetaMarcaModelo(marca, modelo) {
+  if (!modelo) return marca;
+  return modelo.startsWith(marca) ? modelo : `${marca} · ${modelo}`;
 }

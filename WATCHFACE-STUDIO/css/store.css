@@ -353,3 +353,14 @@ a[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.chip-desconocido { background: rgba(148, 163, 184, 0.15); color: var(--texto-suave); }
+
+.formulario-otra-marca {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.formulario-otra-marca .fila-2 .fila-2 {
+  grid-template-columns: 1fr 1fr;
+}

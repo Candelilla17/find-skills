@@ -55,6 +55,46 @@
         <a id="btn-disenar" class="btn btn-primario btn-grande" href="#" aria-disabled="true">Diseñar para este modelo</a>
       </div>
     </section>
+    <section class="tarjeta-seccion" aria-labelledby="titulo-otra-marca">
+      <h2 id="titulo-otra-marca">4. Otra marca o modelo</h2>
+      <p class="texto-suave">¿Tu reloj no está en la lista? Escribe su marca, su modelo y la forma y resolución de la pantalla. El formato de instalación quedará como no verificado.</p>
+      <form id="form-otra-marca" class="formulario-otra-marca" novalidate>
+        <div class="fila-2">
+          <label>
+            Marca
+            <input type="text" id="otra-marca" maxlength="60" placeholder="Por ejemplo: Casio">
+          </label>
+          <label>
+            Modelo
+            <input type="text" id="otro-modelo" maxlength="60" placeholder="Por ejemplo: G-Shock GBD-H2000">
+          </label>
+        </div>
+        <div class="fila-2">
+          <label>
+            Forma de la pantalla
+            <select id="otra-forma">
+              <option value="circulo">Circular</option>
+              <option value="cuadrado">Cuadrada</option>
+              <option value="rectangulo">Rectangular</option>
+            </select>
+          </label>
+          <div class="fila-2">
+            <label>
+              Ancho (px)
+              <input type="number" id="otro-ancho" min="100" max="1000" step="1" value="450">
+            </label>
+            <label>
+              Alto (px)
+              <input type="number" id="otro-alto" min="100" max="1000" step="1" value="450">
+            </label>
+          </div>
+        </div>
+        <p id="error-otra-marca" class="error" role="alert" hidden></p>
+        <div class="acciones">
+          <button type="submit" class="btn btn-primario">Diseñar para este modelo</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <footer class="pie">

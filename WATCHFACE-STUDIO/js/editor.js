@@ -1,10 +1,10 @@
 // Diseñador visual: escenario y arrastre, capas, barra contextual, propiedades,
 // historial (deshacer/rehacer), guardado y exportación.
-import { cargarDatos, escapar, etiquetaInstalable, mostrarAviso } from './app.js';
+import { cargarDatos, escapar, etiquetaInstalable, etiquetaMarcaModelo, mostrarAviso } from './app.js';
 import { obtenerHora, renderizarDiseno, generarPng, generarPresentacion } from './reloj.js';
 import {
   FUENTES_BASE, ETIQUETAS_TIPO, alCargarRecurso, camposDe, clonarElemento,
-  crearDisenoNuevo, crearElemento, puntoEnElemento,
+  adaptarDiseno, crearDisenoNuevo, crearElemento, puntoEnElemento,
 } from './elementos.js';
 import {
   descargarArchivo, exportarDisenoComoJson, guardarDiseno, nombreArchivo,
@@ -19,6 +19,7 @@ const LIMITE_HISTORIAL = 50;
 const UMBRAL_IMAN = 4;
 const ZOOM = { min: 0.5, max: 2, paso: 0.25 };
 const LIMITE_FUENTES = 10;
+const FORMA_A_TIPO = { circulo: 'circular', cuadrado: 'cuadrado', rectangulo: 'rectangular' };
 
 /** Campos que aparecen en la barra contextual, en el orden en que se muestran. */
 const CAMPOS_RAPIDOS = {
@@ -81,6 +82,8 @@ async function crearDesdeParametros(params) {
   const diseno = crearDisenoNuevo({ tipo, ancho, alto, plantilla });
   diseno.marca = params.get('marca') ?? '';
   diseno.modelo = params.get('modelo') ?? '';
+  diseno.marcaNombre = params.get('marcaNombre') ?? '';
+  diseno.modeloNombre = params.get('modeloNombre') ?? '';
   return diseno;
 }
 
@@ -129,6 +132,7 @@ async function iniciar() {
   }
 
   estado.marcas = await cargarDatos('marcas.json').catch(() => []);
+  poblarAdaptar();
   alCargarRecurso(render);
   enlazarEventos();
   await registrarFuentesPersonalizadas();
@@ -175,6 +179,8 @@ function enlazarReferencias() {
     indicador: id('#indicador-guardado'),
     estadoTexto: id('#texto-estado'),
     compatibilidad: id('#compatibilidad'),
+    adaptarModelo: id('#adaptar-modelo'),
+    btnAdaptar: id('#btn-adaptar'),
   });
 }
 
@@ -196,6 +202,7 @@ function enlazarEventos() {
   ui.zoomAjustar.addEventListener('click', ajustarPantalla);
   ui.vista.addEventListener('change', cambiarVista);
   ui.btnAyuda.addEventListener('click', abrirAyuda);
+  ui.btnAdaptar.addEventListener('click', adaptarAOtroModelo);
 
   ui.lienzo.addEventListener('pointerdown', alPresionar);
   ui.lienzo.addEventListener('pointermove', alMover);
@@ -747,22 +754,74 @@ function alEditarCampo(evento) {
   render();
 }
 
-/** Bloque de compatibilidad con la marca y el modelo elegidos (oculto si el diseño es genérico). */
+/** Compatibilidad de la marca y el modelo (catálogo, o datos escritos a mano). Oculto si el diseño es genérico. */
 function actualizarCompatibilidad() {
-  const marca = estado.marcas.find((m) => m.id === estado.diseno.marca);
-  if (!marca) {
+  const { diseno } = estado;
+  const marca = estado.marcas.find((m) => m.id === diseno.marca);
+  if (marca) {
+    const modelo = marca.modelos.find((m) => m.id === diseno.modelo);
+    ui.compatibilidad.hidden = false;
+    ui.compatibilidad.innerHTML = `
+      <h3>${escapar(etiquetaMarcaModelo(marca.nombre, modelo?.nombre))}</h3>
+      <p class="chip-instalable chip-${escapar(marca.instalable)}">${escapar(etiquetaInstalable(marca.instalable))}</p>
+      <p class="ayuda">${escapar(marca.resumen)}</p>
+      <p class="ayuda">Exportación: ${escapar(marca.exportacion.join(', '))}.</p>
+      ${modelo ? '<p class="ayuda">Resolución de referencia: confirma la ficha técnica del modelo antes de fabricar.</p>' : ''}`;
+    return;
+  }
+  if (!diseno.marcaNombre) {
     ui.compatibilidad.hidden = true;
     ui.compatibilidad.innerHTML = '';
     return;
   }
-  const modelo = marca.modelos.find((m) => m.id === estado.diseno.modelo);
   ui.compatibilidad.hidden = false;
   ui.compatibilidad.innerHTML = `
-    <h3>${escapar(marca.nombre)}${modelo ? ` · ${escapar(modelo.nombre)}` : ''}</h3>
-    <p class="chip-instalable chip-${escapar(marca.instalable)}">${escapar(etiquetaInstalable(marca.instalable))}</p>
-    <p class="ayuda">${escapar(marca.resumen)}</p>
-    <p class="ayuda">Exportación: ${escapar(marca.exportacion.join(', '))}.</p>
-    ${modelo ? '<p class="ayuda">Resolución de referencia: confirma la ficha técnica del modelo antes de fabricar.</p>' : ''}`;
+    <h3>${escapar(etiquetaMarcaModelo(diseno.marcaNombre, diseno.modeloNombre))}</h3>
+    <p class="chip-instalable chip-desconocido">${escapar(etiquetaInstalable('desconocido'))}</p>
+    <p class="ayuda">Marca y modelo escritos a mano. No están en el catálogo, así que su formato de instalación no está verificado.</p>
+    <p class="ayuda">Exportación: PNG, imagen de presentación y JSON del diseño.</p>`;
+}
+
+/** Llena la lista de modelos de la sección "Otros modelos". */
+function poblarAdaptar() {
+  if (!ui.adaptarModelo) return;
+  const grupos = estado.marcas.map((marca) => `
+    <optgroup label="${escapar(marca.nombre)}">
+      ${marca.modelos.map((m) => `<option value="${escapar(marca.id)}|${escapar(m.id)}">${escapar(m.nombre)} · ${m.resolucion.ancho} × ${m.resolucion.alto}</option>`).join('')}
+    </optgroup>`).join('');
+  ui.adaptarModelo.innerHTML = `<option value="">Elige un modelo…</option>${grupos}`;
+}
+
+/** Crea una copia del diseño adaptada al modelo elegido, la guarda y la abre. El original no cambia. */
+async function adaptarAOtroModelo() {
+  const [marcaId, modeloId] = (ui.adaptarModelo.value || '').split('|');
+  const marca = estado.marcas.find((m) => m.id === marcaId);
+  const modelo = marca?.modelos.find((m) => m.id === modeloId);
+  if (!marca || !modelo) {
+    mostrarAviso('Elige primero un modelo de la lista.', 'error');
+    return;
+  }
+  ui.btnAdaptar.disabled = true;
+  try {
+    const copia = adaptarDiseno(estado.diseno, {
+      ancho: modelo.resolucion.ancho,
+      alto: modelo.resolucion.alto,
+      forma: modelo.forma,
+      tipo: FORMA_A_TIPO[modelo.forma],
+      marca: marca.id,
+      modelo: modelo.id,
+      marcaNombre: marca.nombre,
+      modeloNombre: modelo.nombre,
+      nombre: `${estado.diseno.nombre} · ${modelo.nombre}`.slice(0, 80),
+    });
+    const id = await guardarDiseno(copia);
+    mostrarAviso(`Copia creada para ${modelo.nombre}. El diseño original no cambió.`);
+    window.location.href = `${window.location.pathname}?id=${encodeURIComponent(id)}`;
+  } catch (error) {
+    mostrarAviso(`No se pudo crear la copia: ${error.message}`, 'error');
+  } finally {
+    ui.btnAdaptar.disabled = false;
+  }
 }
 
 function actualizarEstado() {

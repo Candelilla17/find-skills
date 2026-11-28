@@ -97,6 +97,8 @@ export function validarDiseno(datos) {
     tipo: typeof datos.tipo === 'string' ? datos.tipo.slice(0, 40) : 'circular',
     marca: typeof datos.marca === 'string' ? datos.marca.slice(0, 60) : '',
     modelo: typeof datos.modelo === 'string' ? datos.modelo.slice(0, 60) : '',
+    marcaNombre: typeof datos.marcaNombre === 'string' ? datos.marcaNombre.slice(0, 60) : '',
+    modeloNombre: typeof datos.modeloNombre === 'string' ? datos.modeloNombre.slice(0, 60) : '',
     forma: datos.forma,
     ancho,
     alto,

@@ -451,6 +451,8 @@ export function crearDisenoNuevo({ tipo, ancho, alto, plantilla, nombre }) {
     alto,
     marca: '',
     modelo: '',
+    marcaNombre: '',
+    modeloNombre: '',
     fondo: normalizarFondo(plantilla?.fondo),
     fuentes: [],
     elementos: plantilla ? elementosDePlantilla(plantilla, ancho, alto) : [],
@@ -1185,4 +1187,41 @@ export function dibujarSeleccion(ctx, el, hora = HORA_FIJA) {
 /** Números en palabras (uso interno de la hora en letras). */
 export function numeroEnPalabras(n) {
   return NUMEROS_ES[n] ?? String(n);
+}
+
+/**
+ * Crea una copia del diseño adaptada a otra forma y resolución (otro modelo).
+ * Las posiciones se escalan por separado en X e Y; los tamaños, con el factor menor,
+ * para que los elementos no se deformen. El diseño original no se modifica.
+ */
+export function adaptarDiseno(diseno, destino) {
+  const sx = destino.ancho / diseno.ancho;
+  const sy = destino.alto / diseno.alto;
+  const s = Math.min(sx, sy);
+  const contexto = { ancho: destino.ancho, alto: destino.alto };
+  const elementos = diseno.elementos.map((original) => {
+    const copia = { ...original, id: idUnico(), x: Math.round(original.x * sx), y: Math.round(original.y * sy) };
+    for (const clave of CLAVES_ESCALABLES) {
+      if (typeof copia[clave] === 'number') copia[clave] = Math.round(copia[clave] * s);
+    }
+    return normalizarElemento(copia, contexto);
+  });
+  const ahora = new Date().toISOString();
+  return {
+    ...diseno,
+    id: idUnico(),
+    nombre: destino.nombre || diseno.nombre,
+    tipo: destino.tipo || diseno.tipo,
+    forma: destino.forma,
+    ancho: destino.ancho,
+    alto: destino.alto,
+    marca: destino.marca ?? '',
+    modelo: destino.modelo ?? '',
+    marcaNombre: destino.marcaNombre ?? '',
+    modeloNombre: destino.modeloNombre ?? '',
+    fondo: normalizarFondo(diseno.fondo),
+    elementos,
+    creadoEn: ahora,
+    actualizadoEn: ahora,
+  };
 }

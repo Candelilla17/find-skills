@@ -29,13 +29,13 @@ const ok = (condicion, mensaje) => {
   await pagina.waitForURL(/marcas\.html/);
 
   // 2. Marcas y modelos
-  await pagina.waitForFunction(() => document.querySelectorAll('.tarjeta-marca').length === 5);
+  await pagina.waitForFunction(() => document.querySelectorAll('.tarjeta-marca').length >= 9);
   ok(true, 'se muestran las cinco marcas');
   ok(await pagina.isDisabled('#btn-disenar') === false && (await pagina.getAttribute('#btn-disenar', 'aria-disabled')) === 'true', 'el botón de diseñar está bloqueado hasta elegir modelo');
   await pagina.click('[data-marca="apple"]');
-  ok((await pagina.locator('.tarjeta-modelo').count()) === 2, 'Apple muestra sus dos modelos');
+  ok((await pagina.locator('.tarjeta-modelo').count()) === 4, 'Apple muestra sus cuatro modelos');
   await pagina.click('[data-modelo="apple-45"]');
-  ok((await pagina.textContent('#resumen-marca')).includes('Apple Watch 45 mm'), 'el resumen muestra el modelo elegido');
+  ok((await pagina.textContent('#resumen-marca')).includes('Apple Watch Series 45 mm'), 'el resumen muestra el modelo elegido');
   ok((await pagina.textContent('#resumen-marca')).includes('No admite esferas de terceros') || (await pagina.textContent('#resumen-marca')).includes('no permite instalar esferas de terceros'), 'Apple indica que no permite instalar esferas de terceros');
   ok((await pagina.getAttribute('#btn-disenar', 'aria-disabled')) === 'false', 'con modelo elegido el botón de diseñar se activa');
   const enlace = await pagina.getAttribute('#btn-disenar', 'href');
@@ -47,7 +47,7 @@ const ok = (condicion, mensaje) => {
   await pagina.waitForFunction(() => document.querySelectorAll('#lista-capas .capa').length > 0);
   ok((await pagina.evaluate(() => [document.querySelector('#lienzo').width, document.querySelector('#lienzo').height])).join('x') === '396x484', 'el diseñador usa la resolución del modelo');
   ok(await pagina.isVisible('#compatibilidad'), 'el diseñador muestra el bloque de compatibilidad');
-  ok((await pagina.textContent('#compatibilidad')).includes('Apple Watch 45 mm'), 'el bloque nombra la marca y el modelo');
+  ok((await pagina.textContent('#compatibilidad')).includes('Apple Watch Series 45 mm'), 'el bloque nombra la marca y el modelo');
   ok((await pagina.textContent('#compatibilidad')).includes('No instalable (solo referencia)'), 'el bloque indica que Apple no es instalable');
 
   // 4. Horas y fechas nuevas
@@ -93,7 +93,7 @@ const ok = (condicion, mensaje) => {
 
   // 8. Samsung / Wear OS: instalación pendiente de generador
   await pagina.goto(base + '/pages/marcas.html');
-  await pagina.waitForFunction(() => document.querySelectorAll('.tarjeta-marca').length === 5);
+  await pagina.waitForFunction(() => document.querySelectorAll('.tarjeta-marca').length >= 9);
   await pagina.click('[data-marca="samsung"]');
   await pagina.click('[data-modelo="galaxy-44"]');
   await pagina.click('#btn-disenar');
@@ -111,7 +111,7 @@ const ok = (condicion, mensaje) => {
   const movil = await contexto.newPage();
   await movil.setViewportSize({ width: 390, height: 844 });
   await movil.goto(base + '/pages/marcas.html');
-  await movil.waitForFunction(() => document.querySelectorAll('.tarjeta-marca').length === 5);
+  await movil.waitForFunction(() => document.querySelectorAll('.tarjeta-marca').length >= 9);
   const desborde = await movil.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   ok(desborde <= 0, `opción por marca en móvil sin desbordamiento (${desborde}px)`);
 

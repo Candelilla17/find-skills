@@ -92,7 +92,7 @@ test('catálogo de marcas: cada modelo tiene forma y resolución válidas', () =
   const formas = new Set(['circulo', 'cuadrado', 'rectangulo']);
   const ids = new Set();
   for (const marca of marcas) {
-    assert.ok(['no', 'pendiente', 'no_aplica'].includes(marca.instalable), `estado de instalación de ${marca.id}`);
+    assert.ok(['no', 'pendiente', 'no_aplica', 'desconocido'].includes(marca.instalable), `estado de instalación de ${marca.id}`);
     assert.ok(marca.exportacion.length > 0 && marca.resumen.length > 0);
     for (const modelo of marca.modelos) {
       assert.ok(formas.has(modelo.forma), `forma de ${modelo.id}`);
@@ -102,5 +102,7 @@ test('catálogo de marcas: cada modelo tiene forma y resolución válidas', () =
       ids.add(modelo.id);
     }
   }
-  assert.equal(marcas.length, 5, 'Apple, Samsung/Wear OS, Huawei, Garmin y multiplataforma');
+  const idsMarcas = marcas.map((m) => m.id);
+  for (const id of ['apple', 'samsung', 'huawei', 'garmin', 'multiplataforma']) assert.ok(idsMarcas.includes(id), id);
+  assert.ok(marcas.length >= 9, 'catálogo ampliado');
 });

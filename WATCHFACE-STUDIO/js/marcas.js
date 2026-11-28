@@ -1,5 +1,5 @@
 // Opción por marca: elegir marca y modelo, ver su compatibilidad y abrir el diseñador con esa forma.
-import { cargarDatos, escapar, etiquetaInstalable, mostrarAviso } from './app.js';
+import { cargarDatos, escapar, etiquetaInstalable, etiquetaMarcaModelo, mostrarAviso } from './app.js';
 
 /** Tipo del catálogo de tipos de reloj que corresponde a cada forma de pantalla. */
 const FORMA_A_TIPO = { circulo: 'circular', cuadrado: 'cuadrado', rectangulo: 'rectangular' };
@@ -69,7 +69,7 @@ function renderizarResumen() {
     modelo: modelo.id,
   });
   ui.resumen.innerHTML = `
-    <h3>${escapar(marca.nombre)} · ${escapar(modelo.nombre)}</h3>
+    <h3>${escapar(etiquetaMarcaModelo(marca.nombre, modelo.nombre))}</h3>
     <p class="chip-instalable chip-${escapar(marca.instalable)}">${escapar(etiquetaInstalable(marca.instalable))}</p>
     <p class="texto-suave">${escapar(marca.resumen)}</p>
     <p class="meta">Forma ${escapar(ETIQUETA_FORMA[modelo.forma].toLowerCase())} · resolución de referencia ${ancho} × ${alto} px.</p>
@@ -92,9 +92,39 @@ function seleccionarModelo(id) {
   renderizarResumen();
 }
 
+/** Formulario libre: marca y modelo escritos a mano, con forma y resolución propias. */
+function alEnviarOtraMarca(evento) {
+  evento.preventDefault();
+  const marca = document.querySelector('#otra-marca').value.trim();
+  const modelo = document.querySelector('#otro-modelo').value.trim();
+  const forma = document.querySelector('#otra-forma').value;
+  const ancho = Number(document.querySelector('#otro-ancho').value);
+  const alto = Number(document.querySelector('#otro-alto').value);
+  const valido = (n) => Number.isInteger(n) && n >= 100 && n <= 1000;
+  let mensaje = '';
+  if (marca.length < 2 || modelo.length < 2) mensaje = 'Escribe la marca y el modelo (mínimo 2 caracteres).';
+  else if (!valido(ancho) || !valido(alto)) mensaje = 'Las medidas deben ser enteros entre 100 y 1000 píxeles.';
+  const error = document.querySelector('#error-otra-marca');
+  error.textContent = mensaje;
+  error.hidden = !mensaje;
+  if (mensaje) return;
+  const parametros = new URLSearchParams({
+    tipo: FORMA_A_TIPO[forma],
+    ancho: String(ancho),
+    alto: String(alto),
+    plantilla: 'minimalista',
+    marca: 'personalizada',
+    modelo: 'personalizado',
+    marcaNombre: marca.slice(0, 60),
+    modeloNombre: modelo.slice(0, 60),
+  });
+  window.location.href = `editor.html?${parametros.toString()}`;
+}
+
 async function iniciar() {
   ui.marcas = document.querySelector('#lista-marcas');
   if (!ui.marcas) return;
+  document.querySelector('#form-otra-marca')?.addEventListener('submit', alEnviarOtraMarca);
   ui.modelos = document.querySelector('#lista-modelos');
   ui.resumen = document.querySelector('#resumen-marca');
   ui.disenar = document.querySelector('#btn-disenar');
