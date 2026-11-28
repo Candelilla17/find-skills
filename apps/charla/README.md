@@ -57,3 +57,21 @@ No hacen falta dependencias nuevas.
 - **Sin reconexión automática:** si se corta el WebSocket hay que recargar para volver a recibir mensajes en directo.
 - **Contraseña fuera de banda:** la contraseña del mensaje hay que darla por otro canal. Si se olvida, el mensaje queda perdido.
 - **Primera carga de una sala nueva:** el listado asume que la tabla de la sala ya existe o que la plataforma la crea vacía. Hay que comprobarlo en la primera prueba de despliegue.
+
+## APK para Android
+
+Carpeta `android/`: contenedor WebView que muestra Charla a pantalla completa. La lógica está en la web, así que la APK necesita la dirección pública donde esté desplegada la app.
+
+Compilar (requiere JDK 17+ y Android SDK con la plataforma 34):
+
+```bash
+cd apps/charla/android
+./gradlew assembleDebug -PappUrl=https://tu-app.example/
+```
+
+La APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Sin `-PappUrl` la app muestra una pantalla que indica cómo configurarla.
+
+Limitaciones de la APK:
+- Es una APK de depuración, firmada con la clave de depuración. Para publicarla en Google Play hace falta una clave de firma propia y una compilación `release`.
+- Usa el icono por defecto de Android.
+- Requiere conexión: no funciona sin internet.
