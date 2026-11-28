@@ -8,17 +8,10 @@ android {
 
     defaultConfig {
         applicationId 'app.charla.webview'
-        minSdk 24
+        minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
-
-        // Dirección pública de Charla. Se pasa al compilar: ./gradlew assembleDebug -PappUrl=https://...
-        buildConfigField 'String', 'APP_URL', "\"${project.findProperty('appUrl') ?: ''}\""
-    }
-
-    buildFeatures {
-        buildConfig true
+        versionCode 2
+        versionName '2.0.0'
     }
 
     compileOptions {
