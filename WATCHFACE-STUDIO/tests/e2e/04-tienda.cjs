@@ -121,9 +121,9 @@ const ok = (c, m) => { if (!c) fallos++; console.log((c ? 'OK   ' : 'FALLO') + '
   // Publicar desde la biblioteca lleva a la tienda con el diseño elegido
   await page.goto(base + '/pages/mis-disenos.html');
   await page.waitForFunction(() => document.querySelectorAll('.tarjeta-diseno').length === 1);
-  await page.click('.tarjeta-diseno >> text=Publicar');
+  await page.click('.tarjeta-diseno >> text=Agregar a la tienda');
   await page.waitForFunction((id) => document.querySelector('#pub-diseno')?.value === id, idDiseno);
-  ok(true, 'enlace Publicar preselecciona el diseño en la tienda');
+  ok(true, 'enlace Agregar a la tienda preselecciona el diseño en la tienda');
 
   // Móvil
   const movil = await ctx.newPage();

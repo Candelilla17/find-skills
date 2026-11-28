@@ -119,6 +119,7 @@ async function alEnviar(evento) {
       categoria: datos.categoria,
       estado: datos.situacion,
       imagen,
+      diseno: structuredClone(diseno),
       creadoEn: anterior?.creadoEn ?? new Date().toISOString(),
     });
 

@@ -128,6 +128,29 @@ Si tu reloj no está en la lista, usa el formulario "Otra marca o modelo" de la 
 
 Desde el editor, en la sección "Otros modelos", eliges cualquier modelo del catálogo y pulsas "Crear copia para este modelo". Se crea una copia guardada con la forma y resolución del modelo. Las posiciones se escalan por ejes y los tamaños con el factor menor, para que los elementos no se deformen. El diseño original no cambia.
 
+## Widgets, plantillas, paletas y tienda
+
+**Widgets de datos y de esfera** (se dibujan igual en todas las marcas):
+
+| Widget | Qué muestra | De dónde sale el dato |
+|--------|-------------|------------------------|
+| Clima | Temperatura, condición y ciudad | Servicio Open-Meteo (sin clave), con tu ubicación. Sin conexión, el valor queda como lo configuraste. |
+| Altímetro | Altitud en metros o pies | Altitud del GPS del navegador, si el dispositivo la entrega. Si no, escríbela a mano. |
+| Barómetro | Presión en hPa y tendencia | Presión del mismo servicio de clima. |
+| Gráfico | Barras o línea con tus valores | Valores que escribes separados por coma. |
+| Brújula | Rumbo y escala N-E-S-O | Rumbo que configuras. |
+| Métrica | Etiqueta, valor y unidad (pasos, pulso, calorías) | Valor que configuras. El navegador no lee los sensores del reloj. |
+| Anillos | Tres anillos de progreso de actividad | Porcentajes que configuras. |
+| Fase lunar | Luna con su fase actual | Calculada con la fecha de hoy. |
+| Bisel | Escala de minutos alrededor de la esfera | Fijo. |
+| Ventana de fecha | Día del mes en una ventana | Fecha de hoy. |
+
+**Plantillas:** además de minimalista, clásico y digital, hay Deportivo, Clima, Buceo, Analógico con luna y Actividad. Son diseños originales inspirados en estilos populares de esferas; no copian diseños de marcas ni tiendas.
+
+**Paletas:** Negro y naranja, Azul marino, Verde bosque y Monocromo. "Aplicar paleta" cambia el fondo, los textos y los acentos de todo el diseño a la vez.
+
+**Tienda:** cada publicación guarda una copia del diseño. Un diseño **gratuito** se puede descargar (JSON o imagen) y agregar a tu biblioteca. Los de **pago** muestran Comprar deshabilitado: el cobro requiere el backend, que aún no existe.
+
 ## Flujo de uso
 
 1. **Inicio**: se elige el tipo de reloj (circular, cuadrado, rectangular o clásico), la resolución y una plantilla.

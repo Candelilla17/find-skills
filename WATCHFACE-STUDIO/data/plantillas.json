@@ -4,13 +4,64 @@
     "nombre": "Minimalista",
     "descripcion": "Fondo oscuro, marcadores de punto y manecillas finas.",
     "tamanoBase": 450,
-    "fondo": { "tipo": "color", "color": "#0d0f14", "color2": "#1d2230", "angulo": 90 },
+    "fondo": {
+      "tipo": "color",
+      "color": "#0d0f14",
+      "color2": "#1d2230",
+      "angulo": 90
+    },
     "elementos": [
-      { "tipo": "marcadores", "nombre": "Marcadores", "x": 0.5, "y": 0.5, "estilo": "puntos", "cantidad": 12, "radio": 186, "tamano": 6, "color": "#e8eaf0" },
-      { "tipo": "manecilla", "nombre": "Hora", "x": 0.5, "y": 0.5, "tipoManecilla": "hora", "largo": 96, "ancho": 10, "color": "#f5f6fa" },
-      { "tipo": "manecilla", "nombre": "Minutos", "x": 0.5, "y": 0.5, "tipoManecilla": "minuto", "largo": 148, "ancho": 7, "color": "#f5f6fa" },
-      { "tipo": "manecilla", "nombre": "Segundos", "x": 0.5, "y": 0.5, "tipoManecilla": "segundo", "largo": 168, "ancho": 2, "color": "#ff5a4e" },
-      { "tipo": "fecha", "nombre": "Fecha", "x": 0.5, "y": 0.73, "formato": "dia-numero", "fuente": "Arial", "tamano": 16, "color": "#9aa3b5" }
+      {
+        "tipo": "marcadores",
+        "nombre": "Marcadores",
+        "x": 0.5,
+        "y": 0.5,
+        "estilo": "puntos",
+        "cantidad": 12,
+        "radio": 186,
+        "tamano": 6,
+        "color": "#e8eaf0"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "hora",
+        "largo": 96,
+        "ancho": 10,
+        "color": "#f5f6fa"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Minutos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "minuto",
+        "largo": 148,
+        "ancho": 7,
+        "color": "#f5f6fa"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Segundos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "segundo",
+        "largo": 168,
+        "ancho": 2,
+        "color": "#ff5a4e"
+      },
+      {
+        "tipo": "fecha",
+        "nombre": "Fecha",
+        "x": 0.5,
+        "y": 0.73,
+        "formato": "dia-numero",
+        "fuente": "Arial",
+        "tamano": 16,
+        "color": "#9aa3b5"
+      }
     ]
   },
   {
@@ -18,12 +69,55 @@
     "nombre": "Clásico",
     "descripcion": "Marcadores romanos, manecillas oscuras y fondo crema.",
     "tamanoBase": 450,
-    "fondo": { "tipo": "color", "color": "#efe6d2", "color2": "#d9cbab", "angulo": 90 },
+    "fondo": {
+      "tipo": "color",
+      "color": "#efe6d2",
+      "color2": "#d9cbab",
+      "angulo": 90
+    },
     "elementos": [
-      { "tipo": "marcadores", "nombre": "Números romanos", "x": 0.5, "y": 0.5, "estilo": "romanos", "cantidad": 12, "radio": 166, "tamano": 24, "fuente": "Georgia", "color": "#2b2620" },
-      { "tipo": "manecilla", "nombre": "Hora", "x": 0.5, "y": 0.5, "tipoManecilla": "hora", "largo": 100, "ancho": 12, "color": "#2b2620" },
-      { "tipo": "manecilla", "nombre": "Minutos", "x": 0.5, "y": 0.5, "tipoManecilla": "minuto", "largo": 158, "ancho": 9, "color": "#2b2620" },
-      { "tipo": "manecilla", "nombre": "Segundos", "x": 0.5, "y": 0.5, "tipoManecilla": "segundo", "largo": 178, "ancho": 2, "color": "#8a3b12" }
+      {
+        "tipo": "marcadores",
+        "nombre": "Números romanos",
+        "x": 0.5,
+        "y": 0.5,
+        "estilo": "romanos",
+        "cantidad": 12,
+        "radio": 166,
+        "tamano": 24,
+        "fuente": "Georgia",
+        "color": "#2b2620"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "hora",
+        "largo": 100,
+        "ancho": 12,
+        "color": "#2b2620"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Minutos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "minuto",
+        "largo": 158,
+        "ancho": 9,
+        "color": "#2b2620"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Segundos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "segundo",
+        "largo": 178,
+        "ancho": 2,
+        "color": "#8a3b12"
+      }
     ]
   },
   {
@@ -31,11 +125,388 @@
     "nombre": "Digital",
     "descripcion": "Hora grande en el centro, con fecha y batería.",
     "tamanoBase": 450,
-    "fondo": { "tipo": "degradado", "color": "#101828", "color2": "#05070a", "angulo": 135 },
+    "fondo": {
+      "tipo": "degradado",
+      "color": "#101828",
+      "color2": "#05070a",
+      "angulo": 135
+    },
     "elementos": [
-      { "tipo": "hora_digital", "nombre": "Hora", "x": 0.5, "y": 0.46, "formato": "24", "fuente": "Verdana", "tamano": 96, "color": "#ffffff" },
-      { "tipo": "fecha", "nombre": "Fecha", "x": 0.5, "y": 0.68, "formato": "dia-semana", "fuente": "Verdana", "tamano": 20, "color": "#7dd3fc" },
-      { "tipo": "bateria", "nombre": "Batería", "x": 0.5, "y": 0.2, "nivel": 80, "tamano": 14, "color": "#34d399" }
+      {
+        "tipo": "hora_digital",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.46,
+        "formato": "24",
+        "fuente": "Verdana",
+        "tamano": 96,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "fecha",
+        "nombre": "Fecha",
+        "x": 0.5,
+        "y": 0.68,
+        "formato": "dia-semana",
+        "fuente": "Verdana",
+        "tamano": 20,
+        "color": "#7dd3fc"
+      },
+      {
+        "tipo": "bateria",
+        "nombre": "Batería",
+        "x": 0.5,
+        "y": 0.2,
+        "nivel": 80,
+        "tamano": 14,
+        "color": "#34d399"
+      }
+    ]
+  },
+  {
+    "id": "deportivo",
+    "nombre": "Deportivo",
+    "descripcion": "Anillos de actividad, métricas de paso y pulso, y hora digital grande.",
+    "tamanoBase": 450,
+    "fondo": {
+      "tipo": "degradado",
+      "color": "#0b0b0d",
+      "color2": "#1f1f24",
+      "angulo": 135
+    },
+    "elementos": [
+      {
+        "tipo": "anillos",
+        "nombre": "Anillos",
+        "x": 0.5,
+        "y": 0.5,
+        "valores": "72,55,40",
+        "radio": 196,
+        "grosor": 14,
+        "color": "#ff7a1a",
+        "colorSegundo": "#34d399",
+        "colorTercero": "#38bdf8",
+        "colorFondo": "#2a2f3a"
+      },
+      {
+        "tipo": "hora_digital",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.42,
+        "formato": "24",
+        "fuente": "Verdana",
+        "tamano": 84,
+        "peso": "negrita",
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "fecha",
+        "nombre": "Fecha",
+        "x": 0.5,
+        "y": 0.6,
+        "formato": "dia-semana",
+        "fuente": "Arial",
+        "tamano": 18,
+        "color": "#9aa3b5"
+      },
+      {
+        "tipo": "contador",
+        "nombre": "Pasos",
+        "x": 0.3,
+        "y": 0.8,
+        "etiqueta": "PASOS",
+        "valor": "6955",
+        "unidad": "/10000",
+        "fuente": "Arial",
+        "tamano": 16,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "contador",
+        "nombre": "Pulso",
+        "x": 0.7,
+        "y": 0.8,
+        "etiqueta": "PULSO",
+        "valor": "72",
+        "unidad": "bpm",
+        "fuente": "Arial",
+        "tamano": 16,
+        "color": "#ff7a1a"
+      }
+    ]
+  },
+  {
+    "id": "clima",
+    "nombre": "Clima",
+    "descripcion": "Clima actual, altitud, presión y hora digital.",
+    "tamanoBase": 450,
+    "fondo": {
+      "tipo": "degradado",
+      "color": "#0b1f3a",
+      "color2": "#05070a",
+      "angulo": 90
+    },
+    "elementos": [
+      {
+        "tipo": "clima",
+        "nombre": "Clima",
+        "x": 0.5,
+        "y": 0.34,
+        "condicion": "parcial",
+        "temperatura": 21,
+        "unidad": "c",
+        "ciudad": "Madrid",
+        "fuente": "Arial",
+        "tamano": 26,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "hora_digital",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.66,
+        "formato": "24",
+        "fuente": "Verdana",
+        "tamano": 64,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "altimetro",
+        "nombre": "Altitud",
+        "x": 0.25,
+        "y": 0.86,
+        "altitud": 120,
+        "unidad": "m",
+        "etiqueta": "ALTITUD",
+        "fuente": "Arial",
+        "tamano": 16,
+        "color": "#f5f6fa"
+      },
+      {
+        "tipo": "barometro",
+        "nombre": "Presión",
+        "x": 0.75,
+        "y": 0.86,
+        "presion": 1013,
+        "tendencia": "estable",
+        "etiqueta": "PRESIÓN",
+        "fuente": "Arial",
+        "tamano": 16,
+        "color": "#f5f6fa",
+        "colorFondo": "#2a3143"
+      }
+    ]
+  },
+  {
+    "id": "buceo",
+    "nombre": "Buceo",
+    "descripcion": "Bisel con escala, manecillas luminosas y ventana de fecha.",
+    "tamanoBase": 450,
+    "fondo": {
+      "tipo": "degradado",
+      "color": "#0a3d62",
+      "color2": "#050b14",
+      "angulo": 180
+    },
+    "elementos": [
+      {
+        "tipo": "bisel",
+        "nombre": "Bisel",
+        "x": 0.5,
+        "y": 0.5,
+        "radio": 206,
+        "tamano": 14,
+        "fuente": "Arial",
+        "color": "#f5f6fa"
+      },
+      {
+        "tipo": "marcadores",
+        "nombre": "Índices",
+        "x": 0.5,
+        "y": 0.5,
+        "estilo": "puntos",
+        "cantidad": 12,
+        "radio": 178,
+        "tamano": 9,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "hora",
+        "largo": 96,
+        "ancho": 12,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Minutos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "minuto",
+        "largo": 150,
+        "ancho": 9,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Segundos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "segundo",
+        "largo": 172,
+        "ancho": 2,
+        "color": "#34d399"
+      },
+      {
+        "tipo": "ventana_fecha",
+        "nombre": "Fecha",
+        "x": 0.8,
+        "y": 0.5,
+        "tamano": 22,
+        "fuente": "Arial",
+        "color": "#ffffff",
+        "colorFondo": "#111827"
+      }
+    ]
+  },
+  {
+    "id": "analogico-luna",
+    "nombre": "Analógico con luna",
+    "descripcion": "Manecillas, números arábigos, fase lunar y fecha en ventana.",
+    "tamanoBase": 450,
+    "fondo": {
+      "tipo": "color",
+      "color": "#101418",
+      "color2": "#101418",
+      "angulo": 90
+    },
+    "elementos": [
+      {
+        "tipo": "marcadores",
+        "nombre": "Números",
+        "x": 0.5,
+        "y": 0.5,
+        "estilo": "numeros",
+        "cantidad": 12,
+        "radio": 170,
+        "tamano": 16,
+        "fuente": "Georgia",
+        "color": "#e5e7eb"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "hora",
+        "largo": 100,
+        "ancho": 12,
+        "color": "#f5f6fa"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Minutos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "minuto",
+        "largo": 158,
+        "ancho": 9,
+        "color": "#f5f6fa"
+      },
+      {
+        "tipo": "manecilla",
+        "nombre": "Segundos",
+        "x": 0.5,
+        "y": 0.5,
+        "tipoManecilla": "segundo",
+        "largo": 178,
+        "ancho": 2,
+        "color": "#f59e0b"
+      },
+      {
+        "tipo": "ventana_fecha",
+        "nombre": "Fecha",
+        "x": 0.5,
+        "y": 0.3,
+        "tamano": 16,
+        "fuente": "Arial",
+        "color": "#f5f6fa",
+        "colorFondo": "#1f2937"
+      },
+      {
+        "tipo": "luna",
+        "nombre": "Luna",
+        "x": 0.5,
+        "y": 0.72,
+        "tamano": 56,
+        "color": "#f5f5f0",
+        "colorSombra": "#1d2230"
+      }
+    ]
+  },
+  {
+    "id": "actividad",
+    "nombre": "Actividad y gráfico",
+    "descripcion": "Brújula, gráfico de pasos de la semana y métrica de calorías.",
+    "tamanoBase": 450,
+    "fondo": {
+      "tipo": "degradado",
+      "color": "#101828",
+      "color2": "#05070a",
+      "angulo": 135
+    },
+    "elementos": [
+      {
+        "tipo": "brujula",
+        "nombre": "Brújula",
+        "x": 0.5,
+        "y": 0.18,
+        "rumbo": 337,
+        "radio": 48,
+        "fuente": "Arial",
+        "color": "#ffffff",
+        "colorFondo": "#3b4252"
+      },
+      {
+        "tipo": "hora_digital",
+        "nombre": "Hora",
+        "x": 0.5,
+        "y": 0.4,
+        "formato": "12",
+        "fuente": "Arial",
+        "tamano": 72,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "contador",
+        "nombre": "Calorías",
+        "x": 0.5,
+        "y": 0.56,
+        "etiqueta": "CALORÍAS",
+        "valor": "420",
+        "unidad": "kcal",
+        "fuente": "Arial",
+        "tamano": 14,
+        "color": "#ffffff"
+      },
+      {
+        "tipo": "grafico",
+        "nombre": "Pasos",
+        "x": 0.5,
+        "y": 0.78,
+        "valores": "4200,6100,5300,7800,6900,8400,7100",
+        "estilo": "barras",
+        "etiqueta": "PASOS 7 DÍAS",
+        "fuente": "Arial",
+        "tamano": 12,
+        "color": "#34d399",
+        "colorFondo": "#2a3143",
+        "ancho": 170,
+        "alto": 84
+      }
     ]
   }
 ]

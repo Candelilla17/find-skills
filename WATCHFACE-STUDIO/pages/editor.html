@@ -49,6 +49,23 @@
       </section>
 
       <section class="grupo-herramientas">
+        <h2 class="titulo-panel">Widgets de datos</h2>
+        <div class="rejilla-herramientas">
+          <button type="button" class="btn" data-agregar="clima" title="Clima actual. Se actualiza con tu ubicación">Clima</button>
+          <button type="button" class="btn" data-agregar="altimetro" title="Altitud en metros o pies">Altímetro</button>
+          <button type="button" class="btn" data-agregar="barometro" title="Presión atmosférica en hPa con tendencia">Barómetro</button>
+          <button type="button" class="btn" data-agregar="grafico" title="Gráfico de barras o línea con tus valores">Gráfico</button>
+          <button type="button" class="btn" data-agregar="brujula" title="Brújula con rumbo ajustable">Brújula</button>
+          <button type="button" class="btn" data-agregar="contador" title="Métrica con etiqueta, valor y unidad">Métrica</button>
+          <button type="button" class="btn" data-agregar="anillos" title="Tres anillos de progreso de actividad">Anillos</button>
+          <button type="button" class="btn" data-agregar="luna" title="Fase lunar calculada con la fecha actual">Fase lunar</button>
+          <button type="button" class="btn" data-agregar="bisel" title="Bisel con escala de minutos">Bisel</button>
+          <button type="button" class="btn" data-agregar="ventana_fecha" title="Ventana con el día del mes">Ventana de fecha</button>
+        </div>
+        <p class="ayuda">Clima, altitud y presión se pueden actualizar con tu ubicación. Pasos, pulso y calorías son valores que configuras: el navegador no lee los sensores del reloj.</p>
+      </section>
+
+      <section class="grupo-herramientas">
         <h2 class="titulo-panel">Mensajes</h2>
         <div class="rejilla-herramientas">
           <button type="button" class="btn" data-agregar="mensajes" title="Burbuja con remitente, texto y contador de mensajes nuevos">Mensaje de texto</button>
@@ -139,12 +156,22 @@
       </section>
 
       <section class="bloque-panel">
+        <h2 class="titulo-panel">Colores</h2>
+        <label>
+          Paleta
+          <select id="paleta"></select>
+        </label>
+        <button type="button" id="btn-paleta" class="btn">Aplicar paleta a todo el diseño</button>
+      </section>
+
+      <section class="bloque-panel">
         <h2 class="titulo-panel">Otros modelos</h2>
         <label>
           Adaptar a
           <select id="adaptar-modelo"></select>
         </label>
         <button type="button" id="btn-adaptar" class="btn">Crear copia para este modelo</button>
+        <button type="button" id="btn-variantes" class="btn">Crear variantes para toda la marca</button>
         <p class="ayuda">Crea una copia escalada a la forma y resolución del modelo, con posiciones y tamaños adaptados. El diseño original no cambia.</p>
       </section>
 

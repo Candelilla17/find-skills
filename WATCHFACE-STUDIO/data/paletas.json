@@ -1,0 +1,38 @@
+[
+  {
+    "id": "naranja",
+    "nombre": "Negro y naranja",
+    "fondo": "#0b0b0d",
+    "fondo2": "#1f1f24",
+    "acento": "#ff7a1a",
+    "texto": "#ffffff",
+    "secundario": "#6b7280"
+  },
+  {
+    "id": "azul",
+    "nombre": "Azul marino",
+    "fondo": "#06142e",
+    "fondo2": "#0b2a5b",
+    "acento": "#38bdf8",
+    "texto": "#f5f8ff",
+    "secundario": "#64748b"
+  },
+  {
+    "id": "verde",
+    "nombre": "Verde bosque",
+    "fondo": "#07140d",
+    "fondo2": "#0f2e1d",
+    "acento": "#34d399",
+    "texto": "#f0fdf4",
+    "secundario": "#6b7f73"
+  },
+  {
+    "id": "monocromo",
+    "nombre": "Monocromo",
+    "fondo": "#0d0d0d",
+    "fondo2": "#2a2a2a",
+    "acento": "#e5e5e5",
+    "texto": "#ffffff",
+    "secundario": "#8a8a8a"
+  }
+]

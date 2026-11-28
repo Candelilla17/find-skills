@@ -1,6 +1,8 @@
 // Modelo de elementos del diseño: campos editables, creación, normalización,
 // medidas, selección por punto y dibujo sobre el canvas.
 
+import { WIDGET_TIPOS, dibujarWidget, limitesWidget } from './widgets.js';
+
 export const FUENTES_BASE = ['Arial', 'Georgia', 'Verdana', 'Courier New'];
 
 /** Hora usada en la vista fija de edición (10:10:30, la pose habitual en catálogos). */
@@ -31,6 +33,16 @@ export const ETIQUETAS_TIPO = Object.freeze({
   marcadores: 'Marcadores',
   manecilla: 'Manecilla',
   imagen: 'Imagen',
+  clima: 'Clima',
+  altimetro: 'Altímetro',
+  barometro: 'Barómetro',
+  grafico: 'Gráfico',
+  brujula: 'Brújula',
+  contador: 'Métrica',
+  luna: 'Fase lunar',
+  anillos: 'Anillos de actividad',
+  bisel: 'Bisel',
+  ventana_fecha: 'Ventana de fecha',
 });
 
 const ROMANOS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
@@ -150,6 +162,24 @@ const LLENADO_ARENA = {
   ],
 };
 
+const CONDICIONES = [
+  { valor: 'soleado', etiqueta: 'Soleado' },
+  { valor: 'parcial', etiqueta: 'Parcialmente nublado' },
+  { valor: 'nublado', etiqueta: 'Nublado' },
+  { valor: 'lluvia', etiqueta: 'Lluvia' },
+  { valor: 'tormenta', etiqueta: 'Tormenta' },
+  { valor: 'nieve', etiqueta: 'Nieve' },
+  { valor: 'niebla', etiqueta: 'Niebla' },
+];
+const UNIDAD_TEMP = [{ valor: 'c', etiqueta: 'Celsius (°C)' }, { valor: 'f', etiqueta: 'Fahrenheit (°F)' }];
+const UNIDAD_ALTURA = [{ valor: 'm', etiqueta: 'Metros' }, { valor: 'ft', etiqueta: 'Pies' }];
+const TENDENCIA = [
+  { valor: 'subiendo', etiqueta: 'Subiendo' },
+  { valor: 'estable', etiqueta: 'Estable' },
+  { valor: 'bajando', etiqueta: 'Bajando' },
+];
+const ESTILO_GRAFICO = [{ valor: 'barras', etiqueta: 'Barras' }, { valor: 'linea', etiqueta: 'Línea' }];
+
 const POSICION = [CAMPO.x, CAMPO.y];
 const APARIENCIA = [CAMPO.rot, CAMPO.escala, CAMPO.opacidad];
 
@@ -239,6 +269,87 @@ const CAMPOS_TIPO = {
     { clave: 'contraste', etiqueta: 'Contraste (%)', tipo: 'rango', min: 0, max: 200, paso: 1 },
     { clave: 'saturacion', etiqueta: 'Saturación (%)', tipo: 'rango', min: 0, max: 200, paso: 1 },
     { clave: 'desenfoque', etiqueta: 'Desenfoque (px)', tipo: 'rango', min: 0, max: 20, paso: 1 },
+    ...POSICION, ...APARIENCIA,
+  ],
+  clima: [
+    CAMPO.nombre,
+    { clave: 'condicion', etiqueta: 'Condición', tipo: 'select', opciones: CONDICIONES },
+    { clave: 'temperatura', etiqueta: 'Temperatura', tipo: 'numero', min: -60, max: 60, paso: 1 },
+    { clave: 'unidad', etiqueta: 'Unidad', tipo: 'select', opciones: UNIDAD_TEMP },
+    { clave: 'ciudad', etiqueta: 'Ciudad', tipo: 'texto' },
+    CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA,
+  ],
+  altimetro: [
+    CAMPO.nombre,
+    { clave: 'altitud', etiqueta: 'Altitud', tipo: 'numero', min: -500, max: 9000, paso: 1 },
+    { clave: 'unidad', etiqueta: 'Unidad', tipo: 'select', opciones: UNIDAD_ALTURA },
+    { clave: 'etiqueta', etiqueta: 'Etiqueta', tipo: 'texto' },
+    CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA,
+  ],
+  barometro: [
+    CAMPO.nombre,
+    { clave: 'presion', etiqueta: 'Presión (hPa)', tipo: 'numero', min: 870, max: 1085, paso: 1 },
+    { clave: 'tendencia', etiqueta: 'Tendencia', tipo: 'select', opciones: TENDENCIA },
+    { clave: 'etiqueta', etiqueta: 'Etiqueta', tipo: 'texto' },
+    CAMPO.fuente, CAMPO.tamano, CAMPO.color,
+    { clave: 'colorFondo', etiqueta: 'Color de la barra', tipo: 'color' },
+    ...POSICION, ...APARIENCIA,
+  ],
+  grafico: [
+    CAMPO.nombre,
+    { clave: 'valores', etiqueta: 'Valores (separados por coma)', tipo: 'texto' },
+    { clave: 'estilo', etiqueta: 'Estilo', tipo: 'select', opciones: ESTILO_GRAFICO },
+    { clave: 'etiqueta', etiqueta: 'Título', tipo: 'texto' },
+    CAMPO.fuente,
+    { clave: 'tamano', etiqueta: 'Tamaño del título (px)', tipo: 'numero', min: 4, max: 100, paso: 1 },
+    { clave: 'color', etiqueta: 'Color de los datos', tipo: 'color' },
+    { clave: 'colorFondo', etiqueta: 'Color de la base', tipo: 'color' },
+    { clave: 'ancho', etiqueta: 'Ancho (px)', tipo: 'numero', min: 40, max: 440, paso: 1 },
+    { clave: 'alto', etiqueta: 'Alto (px)', tipo: 'numero', min: 30, max: 300, paso: 1 },
+    ...POSICION, CAMPO.opacidad,
+  ],
+  brujula: [
+    CAMPO.nombre,
+    { clave: 'rumbo', etiqueta: 'Rumbo (°)', tipo: 'numero', min: 0, max: 359, paso: 1 },
+    { clave: 'radio', etiqueta: 'Radio (px)', tipo: 'numero', min: 20, max: 600, paso: 1 },
+    CAMPO.fuente, CAMPO.color,
+    { clave: 'colorFondo', etiqueta: 'Color de la escala', tipo: 'color' },
+    ...POSICION, CAMPO.opacidad,
+  ],
+  contador: [
+    CAMPO.nombre,
+    { clave: 'etiqueta', etiqueta: 'Etiqueta', tipo: 'texto' },
+    { clave: 'valor', etiqueta: 'Valor', tipo: 'texto' },
+    { clave: 'unidad', etiqueta: 'Unidad', tipo: 'texto' },
+    CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA,
+  ],
+  luna: [
+    CAMPO.nombre,
+    { clave: 'tamano', etiqueta: 'Diámetro (px)', tipo: 'numero', min: 10, max: 400, paso: 1 },
+    CAMPO.color,
+    { clave: 'colorSombra', etiqueta: 'Color de la sombra', tipo: 'color' },
+    ...POSICION, ...APARIENCIA,
+  ],
+  anillos: [
+    CAMPO.nombre,
+    { clave: 'valores', etiqueta: 'Progreso de cada anillo (%)', tipo: 'texto' },
+    { clave: 'radio', etiqueta: 'Radio (px)', tipo: 'numero', min: 20, max: 600, paso: 1 },
+    { clave: 'grosor', etiqueta: 'Grosor (px)', tipo: 'numero', min: 2, max: 120, paso: 1 },
+    { clave: 'color', etiqueta: 'Color del anillo 1', tipo: 'color' },
+    { clave: 'colorSegundo', etiqueta: 'Color del anillo 2', tipo: 'color' },
+    { clave: 'colorTercero', etiqueta: 'Color del anillo 3', tipo: 'color' },
+    { clave: 'colorFondo', etiqueta: 'Color de la pista', tipo: 'color' },
+    ...POSICION, CAMPO.opacidad,
+  ],
+  bisel: [
+    CAMPO.nombre,
+    { clave: 'radio', etiqueta: 'Radio (px)', tipo: 'numero', min: 40, max: 600, paso: 1 },
+    { clave: 'tamano', etiqueta: 'Tamaño de los números (px)', tipo: 'numero', min: 4, max: 100, paso: 1 },
+    CAMPO.fuente, CAMPO.color, ...POSICION, CAMPO.opacidad,
+  ],
+  ventana_fecha: [
+    CAMPO.nombre, CAMPO.fuente, CAMPO.tamano, CAMPO.color,
+    { clave: 'colorFondo', etiqueta: 'Color de la ventana', tipo: 'color' },
     ...POSICION, ...APARIENCIA,
   ],
 };
@@ -335,6 +446,26 @@ function defectos(tipo, { ancho, alto }, datos = {}) {
         ajuste: 'contener', recorte: 'ninguno', zoom: 1, despX: 0, despY: 0,
         brillo: 100, contraste: 100, saturacion: 100, desenfoque: 0,
       };
+    case 'clima':
+      return { ...base, y: Math.round(alto * 0.3), condicion: 'soleado', temperatura: 21, unidad: 'c', ciudad: 'Madrid', fuente: 'Arial', tamano: Math.max(6, Math.round(lado * 0.06)), color: '#ffffff' };
+    case 'altimetro':
+      return { ...base, x: Math.round(ancho * 0.3), y: Math.round(alto * 0.72), altitud: 120, unidad: 'm', etiqueta: 'ALTITUD', fuente: 'Arial', tamano: Math.max(6, Math.round(lado * 0.07)), color: '#f5f6fa' };
+    case 'barometro':
+      return { ...base, x: Math.round(ancho * 0.7), y: Math.round(alto * 0.72), presion: 1013, tendencia: 'estable', etiqueta: 'PRESIÓN', fuente: 'Arial', tamano: Math.max(6, Math.round(lado * 0.07)), color: '#f5f6fa', colorFondo: '#2a3143' };
+    case 'grafico':
+      return { ...base, y: Math.round(alto * 0.8), valores: '4200,6100,5300,7800,6900,8400,7100', estilo: 'barras', etiqueta: 'PASOS 7 DÍAS', fuente: 'Arial', tamano: Math.max(4, Math.round(lado * 0.03)), color: '#34d399', colorFondo: '#2a3143', ancho: Math.round(lado * 0.36), alto: Math.round(lado * 0.18) };
+    case 'brujula':
+      return { ...base, rumbo: 337, radio: Math.round(lado * 0.42), fuente: 'Arial', color: '#ffffff', colorFondo: '#3b4252' };
+    case 'contador':
+      return { ...base, y: Math.round(alto * 0.72), etiqueta: 'PASOS', valor: '6955', unidad: '/10000', fuente: 'Arial', tamano: Math.max(6, Math.round(lado * 0.035)), color: '#ffffff' };
+    case 'luna':
+      return { ...base, y: Math.round(alto * 0.25), tamano: Math.round(lado * 0.22), color: '#f5f5f0', colorSombra: '#1d2230' };
+    case 'anillos':
+      return { ...base, valores: '72,55,40', radio: Math.round(lado * 0.42), grosor: Math.max(2, Math.round(lado * 0.03)), color: '#f43f5e', colorSegundo: '#34d399', colorTercero: '#38bdf8', colorFondo: '#2a3143' };
+    case 'bisel':
+      return { ...base, radio: Math.round(lado * 0.45), tamano: Math.max(4, Math.round(lado * 0.03)), fuente: 'Arial', color: '#f5f6fa' };
+    case 'ventana_fecha':
+      return { ...base, x: Math.round(ancho * 0.8), tamano: Math.max(6, Math.round(lado * 0.08)), fuente: 'Arial', color: '#f5f6fa', colorFondo: '#1f2937' };
     default:
       return base;
   }
@@ -671,6 +802,7 @@ export function limitesLocales(ctx, el, hora = HORA_FIJA) {
     const alto = el.tamano * 1.2;
     return { x0: -ancho / 2, y0: -alto / 2, x1: ancho / 2, y1: alto / 2 };
   }
+  if (WIDGET_TIPOS.has(el.tipo)) return limitesWidget(ctx, el, hora);
   switch (el.tipo) {
     case 'bateria': {
       const ancho = el.tamano * 2.6;
@@ -1145,6 +1277,8 @@ export function dibujarElemento(ctx, el, hora = HORA_FIJA) {
 
   if (TIPOS_TEXTO.has(el.tipo)) {
     dibujarTexto(ctx, contenidoTexto(el, hora), el.fuente, el.tamano, el.peso);
+  } else if (WIDGET_TIPOS.has(el.tipo)) {
+    dibujarWidget(ctx, el, hora);
   } else {
     switch (el.tipo) {
       case 'bateria': dibujarBateria(ctx, el); break;
@@ -1224,4 +1358,30 @@ export function adaptarDiseno(diseno, destino) {
     creadoEn: ahora,
     actualizadoEn: ahora,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Paletas de color: cambia los colores de todo el diseño a la vez
+// ---------------------------------------------------------------------------
+
+const ELEMENTOS_TEXTO = new Set(['texto', 'hora_digital', 'hora_palabras', 'hora_zona', 'fecha', 'hora_binaria', 'marcadores', 'calendario']);
+const ELEMENTOS_ACENTO = new Set(['gps', 'arena', 'track', 'bateria', 'grafico', 'brujula', 'anillos', 'luna', 'bisel', 'contador', 'altimetro', 'barometro', 'clima', 'ventana_fecha', 'mensajes']);
+
+/** Aplica una paleta ({fondo, fondo2, acento, texto, secundario}) al diseño. Modifica y devuelve el diseño. */
+export function aplicarPaleta(diseno, paleta) {
+  diseno.fondo = { tipo: 'degradado', color: paleta.fondo, color2: paleta.fondo2, angulo: 135 };
+  for (const el of diseno.elementos) {
+    if (el.tipo === 'manecilla') {
+      el.color = el.tipoManecilla === 'segundo' ? paleta.acento : paleta.texto;
+    } else if (ELEMENTOS_TEXTO.has(el.tipo)) {
+      el.color = paleta.texto;
+    } else if (ELEMENTOS_ACENTO.has(el.tipo)) {
+      el.color = paleta.acento;
+    }
+    if ('colorFondo' in el) el.colorFondo = paleta.fondo2;
+    if ('colorSombra' in el) el.colorSombra = paleta.fondo2;
+    if ('colorSegundo' in el) el.colorSegundo = paleta.secundario;
+    if ('colorTercero' in el) el.colorTercero = paleta.texto;
+  }
+  return diseno;
 }

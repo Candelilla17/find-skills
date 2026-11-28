@@ -1,6 +1,9 @@
 // Catálogo y ficha de producto. Combina data/productos.json con las publicaciones locales de la tienda.
-import { cargarDatos, escapar, formatearPrecio, urlRecurso } from './app.js';
-import { listarPublicaciones, obtenerPublicacion } from './almacenamiento.js';
+import { cargarDatos, escapar, formatearPrecio, mostrarAviso, urlRecurso } from './app.js';
+import { idUnico } from './elementos.js';
+import {
+  descargarArchivo, exportarDisenoComoJson, guardarDiseno, listarPublicaciones, nombreArchivo, obtenerPublicacion,
+} from './almacenamiento.js';
 
 let tipos = [];
 const urlsLocales = [];
@@ -32,6 +35,7 @@ export async function obtenerCatalogo() {
       moneda: p.moneda,
       categoria: p.categoria,
       imagenBlob: p.imagen,
+      diseno: p.diseno ?? null,
       origen: 'local',
     })),
   ];
@@ -108,6 +112,34 @@ async function buscarProducto(id, origen) {
   return (await obtenerCatalogo()).find((p) => p.id === id && p.origen === 'catalogo') ?? null;
 }
 
+/** Descarga el diseño (JSON) o la imagen de presentación, o lo agrega a la biblioteca del comprador. */
+async function alPulsarProducto(evento, producto) {
+  const boton = evento.target.closest('[data-accion]');
+  if (!boton || !producto?.diseno) return;
+  try {
+    const accion = boton.dataset.accion;
+    if (accion === 'descargar-json') {
+      const texto = exportarDisenoComoJson(producto.diseno);
+      descargarArchivo(new Blob([texto], { type: 'application/json' }), `${nombreArchivo(producto.titulo)}.json`);
+    } else if (accion === 'descargar-png' && producto.imagenBlob) {
+      descargarArchivo(producto.imagenBlob, `${nombreArchivo(producto.titulo)}.png`);
+    } else if (accion === 'agregar') {
+      const ahora = new Date().toISOString();
+      await guardarDiseno({
+        ...producto.diseno,
+        id: idUnico(),
+        nombre: String(producto.titulo).slice(0, 80),
+        creadoEn: ahora,
+        actualizadoEn: ahora,
+      });
+      mostrarAviso('Diseño agregado a tu biblioteca.');
+      window.location.href = 'mis-disenos.html';
+    }
+  } catch (fallo) {
+    mostrarAviso(fallo.message, 'error');
+  }
+}
+
 async function iniciarProducto(ficha) {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id') ?? '';
@@ -131,6 +163,17 @@ async function iniciarProducto(ficha) {
     return;
   }
 
+  const gratuito = producto.origen === 'local' && producto.precio === 0 && Boolean(producto.diseno);
+  const acciones = gratuito
+    ? `<div class="acciones-producto">
+          <button type="button" class="btn btn-primario btn-grande" data-accion="descargar-json">Descargar diseño (JSON)</button>
+          <button type="button" class="btn btn-grande" data-accion="descargar-png">Descargar imagen</button>
+          <button type="button" class="btn btn-grande" data-accion="agregar">Agregar a mis diseños</button>
+        </div>
+        <p class="ayuda">Gratuito: puedes descargarlo y guardarlo en tu biblioteca para editarlo.</p>`
+    : `<button type="button" class="btn btn-primario btn-grande" disabled>Comprar</button>
+        <p class="nota-pendiente">La compra todavía no está disponible. Los pagos requieren un backend seguro con pasarela de pago, y ninguna clave ni dato de pago se guarda en el navegador.</p>`;
+  ficha.addEventListener('click', (evento) => alPulsarProducto(evento, producto));
   document.title = `${producto.titulo} | WatchFace Studio`;
   document.querySelector('#migas-titulo').textContent = producto.titulo;
   ficha.innerHTML = `
@@ -140,11 +183,7 @@ async function iniciarProducto(ficha) {
       <h1>${escapar(producto.titulo)}</h1>
       <p class="ficha-precio">${escapar(formatearPrecio(producto.precio, producto.moneda))}</p>
       <p class="descripcion">${escapar(producto.descripcion || 'Sin descripción.')}</p>
-      <button type="button" class="btn btn-primario btn-grande" disabled>Comprar</button>
-      <p class="nota-pendiente">
-        La compra todavía no está disponible. Los pagos requieren un backend seguro con pasarela de pago,
-        y ninguna clave ni dato de pago se guarda en el navegador.
-      </p>
+      ${acciones}
     </div>`;
 }
 

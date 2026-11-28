@@ -37,7 +37,7 @@ function tarjeta(diseno) {
         <button type="button" class="btn btn-pequeno" data-accion="duplicar" data-id="${id}">Duplicar</button>
         <button type="button" class="btn btn-pequeno" data-accion="json" data-id="${id}">Exportar JSON</button>
         <button type="button" class="btn btn-pequeno" data-accion="png" data-id="${id}">Exportar PNG</button>
-        <a class="btn btn-pequeno" href="tienda.html?disenoId=${encodeURIComponent(diseno.id)}">Publicar</a>
+        <a class="btn btn-pequeno" href="tienda.html?disenoId=${encodeURIComponent(diseno.id)}">Agregar a la tienda</a>
         <button type="button" class="btn btn-pequeno btn-peligro" data-accion="eliminar" data-id="${id}">Eliminar</button>
       </div>
     </article>`;

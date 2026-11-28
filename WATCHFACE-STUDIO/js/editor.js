@@ -1,10 +1,11 @@
 // Diseñador visual: escenario y arrastre, capas, barra contextual, propiedades,
 // historial (deshacer/rehacer), guardado y exportación.
 import { cargarDatos, escapar, etiquetaInstalable, etiquetaMarcaModelo, mostrarAviso } from './app.js';
+import { consultarClima, obtenerUbicacion } from './datos.js';
 import { obtenerHora, renderizarDiseno, generarPng, generarPresentacion } from './reloj.js';
 import {
   FUENTES_BASE, ETIQUETAS_TIPO, alCargarRecurso, camposDe, clonarElemento,
-  adaptarDiseno, crearDisenoNuevo, crearElemento, puntoEnElemento,
+  adaptarDiseno, aplicarPaleta, crearDisenoNuevo, crearElemento, puntoEnElemento,
 } from './elementos.js';
 import {
   descargarArchivo, exportarDisenoComoJson, guardarDiseno, nombreArchivo,
@@ -35,6 +36,23 @@ const CAMPOS_RAPIDOS = {
   hora_zona: ['zona', 'formato', 'tamano', 'color', 'fuente'],
   calendario: ['fuente', 'tamano', 'color', 'colorHoy'],
   mensajes: ['remitente', 'texto', 'badge', 'tamano', 'color', 'colorFondo'],
+  clima: ['condicion', 'temperatura', 'unidad', 'ciudad', 'tamano', 'color'],
+  altimetro: ['altitud', 'unidad', 'etiqueta', 'tamano', 'color'],
+  barometro: ['presion', 'tendencia', 'etiqueta', 'tamano', 'color'],
+  grafico: ['valores', 'estilo', 'etiqueta', 'color', 'colorFondo', 'ancho', 'alto'],
+  brujula: ['rumbo', 'radio', 'color', 'colorFondo'],
+  contador: ['etiqueta', 'valor', 'unidad', 'tamano', 'color'],
+  luna: ['tamano', 'color', 'colorSombra'],
+  anillos: ['valores', 'radio', 'grosor', 'color', 'colorSegundo', 'colorTercero', 'colorFondo'],
+  bisel: ['radio', 'tamano', 'color'],
+  ventana_fecha: ['tamano', 'color', 'colorFondo'],
+};
+
+/** Widgets que tienen una acción propia (ubicación, altitud, clima o presión). */
+const ACCIONES_WIDGET = {
+  clima: { id: 'clima', texto: 'Actualizar clima con mi ubicación' },
+  altimetro: { id: 'altitud', texto: 'Usar mi altitud (GPS)' },
+  barometro: { id: 'presion', texto: 'Usar la presión actual' },
 };
 
 const ui = {};
@@ -56,6 +74,7 @@ const estado = {
   sinGuardar: false,
   fuentesRegistradas: new Set(),
   marcas: [],
+  paletas: [],
 };
 
 const clamp = (valor, min, max) => Math.min(max, Math.max(min, valor));
@@ -133,6 +152,8 @@ async function iniciar() {
 
   estado.marcas = await cargarDatos('marcas.json').catch(() => []);
   poblarAdaptar();
+  estado.paletas = await cargarDatos('paletas.json').catch(() => []);
+  poblarPaletas();
   alCargarRecurso(render);
   enlazarEventos();
   await registrarFuentesPersonalizadas();
@@ -180,6 +201,9 @@ function enlazarReferencias() {
     estadoTexto: id('#texto-estado'),
     compatibilidad: id('#compatibilidad'),
     adaptarModelo: id('#adaptar-modelo'),
+    paleta: id('#paleta'),
+    btnPaleta: id('#btn-paleta'),
+    btnVariantes: id('#btn-variantes'),
     btnAdaptar: id('#btn-adaptar'),
   });
 }
@@ -203,6 +227,9 @@ function enlazarEventos() {
   ui.vista.addEventListener('change', cambiarVista);
   ui.btnAyuda.addEventListener('click', abrirAyuda);
   ui.btnAdaptar.addEventListener('click', adaptarAOtroModelo);
+  ui.btnVariantes.addEventListener('click', crearVariantesMarca);
+  ui.btnPaleta.addEventListener('click', aplicarPaletaSeleccionada);
+  ui.camposContextuales.addEventListener('click', alPulsarAccionWidget);
 
   ui.lienzo.addEventListener('pointerdown', alPresionar);
   ui.lienzo.addEventListener('pointermove', alMover);
@@ -657,6 +684,15 @@ function actualizarBarraContextual() {
     const campo = definiciones.find((c) => c.clave === clave);
     if (campo) ui.camposContextuales.appendChild(crearCampo(campo, el[clave], true));
   }
+  const accion = ACCIONES_WIDGET[el.tipo];
+  if (accion) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'btn btn-pequeno';
+    boton.dataset.accionWidget = accion.id;
+    boton.textContent = accion.texto;
+    ui.camposContextuales.appendChild(boton);
+  }
   ui.barraContextual.hidden = false;
 }
 
@@ -821,6 +857,94 @@ async function adaptarAOtroModelo() {
     mostrarAviso(`No se pudo crear la copia: ${error.message}`, 'error');
   } finally {
     ui.btnAdaptar.disabled = false;
+  }
+}
+
+/** Llena el widget con la ubicación del dispositivo o con el clima actual del servicio. */
+async function alPulsarAccionWidget(evento) {
+  const boton = evento.target.closest('[data-accion-widget]');
+  const el = seleccionado();
+  if (!boton || !el) return;
+  boton.disabled = true;
+  try {
+    const ubicacion = await obtenerUbicacion();
+    if (boton.dataset.accionWidget === 'altitud') {
+      if (!Number.isFinite(ubicacion.altitud)) throw new Error('El dispositivo no entregó altitud. Ajústala a mano.');
+      registrarCambio(null);
+      el.altitud = Math.round(ubicacion.altitud);
+      mostrarAviso(`Altitud actualizada: ${el.altitud} m.`);
+    } else {
+      const clima = await consultarClima(ubicacion.latitud, ubicacion.longitud);
+      if (boton.dataset.accionWidget === 'clima') {
+        registrarCambio(null);
+        el.temperatura = clima.temperatura;
+        el.condicion = clima.condicion;
+        mostrarAviso(`Clima actualizado: ${clima.temperatura} °C.`);
+      } else {
+        if (clima.presion === null) throw new Error('El servicio no devolvió la presión. Ajústala a mano.');
+        registrarCambio(null);
+        el.presion = clima.presion;
+        el.tendencia = 'estable';
+        mostrarAviso(`Presión actualizada: ${clima.presion} hPa.`);
+      }
+    }
+    actualizarPropiedades();
+    sincronizarControles(el);
+    render();
+    actualizarEstado();
+  } catch (error) {
+    mostrarAviso(error.message, 'error');
+  } finally {
+    boton.disabled = false;
+  }
+}
+
+function poblarPaletas() {
+  if (!ui.paleta) return;
+  ui.paleta.innerHTML = estado.paletas
+    .map((p) => `<option value="${escapar(p.id)}">${escapar(p.nombre)}</option>`)
+    .join('');
+}
+
+function aplicarPaletaSeleccionada() {
+  const paleta = estado.paletas.find((p) => p.id === ui.paleta.value);
+  if (!paleta) return;
+  registrarCambio(null);
+  aplicarPaleta(estado.diseno, paleta);
+  actualizarTodo();
+  mostrarAviso(`Paleta "${paleta.nombre}" aplicada a todo el diseño.`);
+}
+
+/** Crea una copia del diseño para cada modelo de la marca del modelo elegido y abre "Mis diseños". */
+async function crearVariantesMarca() {
+  const [marcaId] = (ui.adaptarModelo.value || '').split('|');
+  const marca = estado.marcas.find((m) => m.id === marcaId);
+  if (!marca) {
+    mostrarAviso('Elige primero un modelo de la marca.', 'error');
+    return;
+  }
+  ui.btnVariantes.disabled = true;
+  try {
+    for (const modelo of marca.modelos) {
+      const copia = adaptarDiseno(estado.diseno, {
+        ancho: modelo.resolucion.ancho,
+        alto: modelo.resolucion.alto,
+        forma: modelo.forma,
+        tipo: FORMA_A_TIPO[modelo.forma],
+        marca: marca.id,
+        modelo: modelo.id,
+        marcaNombre: marca.nombre,
+        modeloNombre: modelo.nombre,
+        nombre: `${estado.diseno.nombre} · ${modelo.nombre}`.slice(0, 80),
+      });
+      await guardarDiseno(copia);
+    }
+    mostrarAviso(`Se crearon ${marca.modelos.length} variantes de ${marca.nombre}.`);
+    window.location.href = 'mis-disenos.html';
+  } catch (error) {
+    mostrarAviso(`No se pudieron crear las variantes: ${error.message}`, 'error');
+  } finally {
+    ui.btnVariantes.disabled = false;
   }
 }
 
