@@ -14,6 +14,7 @@ const ARCHIVOS_ESPERADOS = [
   'pages/tienda.html',
   'pages/mis-disenos.html',
   'pages/producto.html',
+  'pages/marcas.html',
   'css/main.css',
   'css/editor.css',
   'css/store.css',
@@ -27,9 +28,11 @@ const ARCHIVOS_ESPERADOS = [
   'js/catalogo.js',
   'js/ventas.js',
   'js/mis-disenos.js',
+  'js/marcas.js',
   'data/tipos-reloj.json',
   'data/plantillas.json',
   'data/productos.json',
+  'data/marcas.json',
 ];
 
 test('existen todos los archivos de la arquitectura', () => {

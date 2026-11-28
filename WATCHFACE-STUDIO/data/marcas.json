@@ -1,0 +1,63 @@
+[
+  {
+    "id": "apple",
+    "nombre": "Apple Watch",
+    "sistema": "watchOS",
+    "instalable": "no",
+    "resumen": "Apple no permite instalar esferas de terceros desde un archivo. Esta esfera sirve como referencia de diseño; las complicaciones solo se ofrecen dentro de una app nativa para iPhone.",
+    "exportacion": ["PNG de referencia", "Imagen de presentación", "JSON del diseño"],
+    "modelos": [
+      { "id": "apple-45", "nombre": "Apple Watch 45 mm", "forma": "rectangulo", "resolucion": { "ancho": 396, "alto": 484 } },
+      { "id": "apple-41", "nombre": "Apple Watch 41 mm", "forma": "rectangulo", "resolucion": { "ancho": 352, "alto": 430 } }
+    ]
+  },
+  {
+    "id": "samsung",
+    "nombre": "Samsung Galaxy Watch",
+    "sistema": "Wear OS",
+    "instalable": "pendiente",
+    "resumen": "Los Galaxy Watch con Wear OS instalan esferas en su propio formato. Hace falta un generador específico para ese formato; el PNG y el JSON no se instalan directamente.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Formato Wear OS (pendiente)"],
+    "modelos": [
+      { "id": "galaxy-44", "nombre": "Galaxy Watch 44 mm", "forma": "circulo", "resolucion": { "ancho": 450, "alto": 450 } },
+      { "id": "galaxy-40", "nombre": "Galaxy Watch 40 mm", "forma": "circulo", "resolucion": { "ancho": 396, "alto": 396 } }
+    ]
+  },
+  {
+    "id": "huawei",
+    "nombre": "Huawei Watch",
+    "sistema": "HarmonyOS / LiteOS",
+    "instalable": "pendiente",
+    "resumen": "Las esferas de Huawei se distribuyen con las herramientas del fabricante. Hace falta un generador específico; el PNG y el JSON no se instalan directamente.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Formato Huawei (pendiente)"],
+    "modelos": [
+      { "id": "huawei-gt4-46", "nombre": "Huawei Watch GT 4 46 mm", "forma": "circulo", "resolucion": { "ancho": 466, "alto": 466 } },
+      { "id": "huawei-fit", "nombre": "Huawei Watch Fit (pantalla rectangular)", "forma": "rectangulo", "resolucion": { "ancho": 456, "alto": 280 } }
+    ]
+  },
+  {
+    "id": "garmin",
+    "nombre": "Garmin",
+    "sistema": "Connect IQ",
+    "instalable": "pendiente",
+    "resumen": "Las esferas de Garmin se programan con Connect IQ (lenguaje Monkey C). Un diseño visual necesita traducirse a ese código; el PNG y el JSON no se instalan directamente.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño", "Código Connect IQ (pendiente)"],
+    "modelos": [
+      { "id": "garmin-venu3", "nombre": "Garmin Venu 3", "forma": "circulo", "resolucion": { "ancho": 454, "alto": 454 } },
+      { "id": "garmin-fenix7", "nombre": "Garmin Fenix 7", "forma": "circulo", "resolucion": { "ancho": 260, "alto": 260 } }
+    ]
+  },
+  {
+    "id": "multiplataforma",
+    "nombre": "Multiplataforma",
+    "sistema": "Sin marca específica",
+    "instalable": "no_aplica",
+    "resumen": "Diseño genérico para usar como base en cualquier marca. No incluye un formato de instalación.",
+    "exportacion": ["PNG", "Imagen de presentación", "JSON del diseño"],
+    "modelos": [
+      { "id": "generico-circular", "nombre": "Circular 466 px", "forma": "circulo", "resolucion": { "ancho": 466, "alto": 466 } },
+      { "id": "generico-cuadrado", "nombre": "Cuadrado 396 px", "forma": "cuadrado", "resolucion": { "ancho": 396, "alto": 396 } },
+      { "id": "generico-rectangular", "nombre": "Rectangular 396 × 484 px", "forma": "rectangulo", "resolucion": { "ancho": 396, "alto": 484 } }
+    ]
+  }
+]

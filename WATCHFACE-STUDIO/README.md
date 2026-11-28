@@ -48,6 +48,7 @@ npm run test:e2e  # flujos completos en Chromium con Playwright
 - `02-editor`: carga de plantillas, agregar y deshacer, arrastre, flechas, bloqueo, zoom, fondos, imágenes y tipografías (válidas e inválidas), diseño en móvil.
 - `03-biblioteca`: guardar, recargar, exportar JSON y PNG, duplicar, importar (válido e inválido), abrir, eliminar.
 - `04-tienda`: validación de publicaciones, publicar y retirar, catálogo con filtro, ficha de producto, editar y eliminar.
+- `06-marca-y-horas`: opción por marca y modelo, compatibilidad, horas y fechas nuevas, mensaje de ejemplo y persistencia.
 - `05-funciones-profesionales`: GPS, reloj de arena, track, edición de texto y color desde la barra, doble clic para editar, ajustes de imagen, imagen de presentación, ayuda con `?` y persistencia de los elementos nuevos.
 
 ## Estructura del proyecto
@@ -94,6 +95,25 @@ WATCHFACE-STUDIO/
 ├── servidor.mjs               Servidor estático sin dependencias
 └── package.json
 ```
+
+## Opción por marca y modelo
+
+Además de elegir solo el tipo de reloj, puedes empezar por la marca y el modelo (`pages/marcas.html`):
+
+1. Eliges la marca: Apple Watch, Samsung Galaxy Watch (Wear OS), Huawei Watch, Garmin o Multiplataforma.
+2. Eliges el modelo. La forma y la resolución del diseño salen del modelo.
+3. Revisas la compatibilidad: si la marca permite instalar esferas, en qué formato, y qué puedes exportar.
+4. Diseñas en el editor. El diseño guarda la marca y el modelo, y el editor muestra el bloque de compatibilidad.
+
+| Marca | Sistema | ¿Se puede instalar la esfera? |
+|-------|---------|-------------------------------|
+| Apple Watch | watchOS | No. Apple no permite instalar esferas de terceros desde un archivo; solo sirve como referencia de diseño. |
+| Samsung Galaxy Watch | Wear OS | Pendiente. Requiere un generador para el formato de Wear OS. |
+| Huawei Watch | HarmonyOS / LiteOS | Pendiente. Requiere las herramientas del fabricante. |
+| Garmin | Connect IQ | Pendiente. Requiere traducir el diseño a código Connect IQ (Monkey C). |
+| Multiplataforma | Sin marca | No aplica. Diseño genérico con PNG y JSON. |
+
+Las resoluciones de cada modelo son de referencia. Confirma la ficha técnica antes de fabricar una esfera para venta. Los datos están en `data/marcas.json`.
 
 ## Flujo de uso
 
@@ -143,7 +163,7 @@ WATCHFACE-STUDIO/
 }
 ```
 
-Tipos de elemento: `texto`, `hora_digital`, `fecha`, `bateria`, `gps`, `arena`, `track`, `marcadores`, `manecilla`, `imagen`.
+Tipos de elemento: `texto`, `hora_digital`, `hora_palabras`, `hora_binaria`, `hora_zona`, `fecha`, `calendario`, `mensajes`, `bateria`, `gps`, `arena`, `track`, `marcadores`, `manecilla`, `imagen`.
 
 **Tipos de reloj (`data/tipos-reloj.json`):** `id`, `nombre`, `forma` (`circulo`, `cuadrado` o `rectangulo`), `descripcion`, `imagen`, `resoluciones` (lista de `{id, ancho, alto}`) y `predeterminada`.
 
@@ -180,6 +200,8 @@ La tienda está preparada, pero estas funciones necesitan un servidor con base d
 ## Limitaciones conocidas
 
 - La batería, el GPS y el track muestran los valores que configuras; no leen datos del reloj ni del teléfono.
+- El mensaje de texto es un diseño de ejemplo: muestra el remitente y el texto que escribes. El proyecto no envía ni recibe SMS. Enviar mensajes reales requiere una app en el teléfono y un proveedor de SMS con backend.
+- La compatibilidad por marca indica si una esfera se puede instalar, pero el proyecto no genera todavía los archivos de instalación de ninguna marca.
 - El reloj de arena se anima con los segundos de la hora de vista previa; en modo manual usa el llenado que indiques.
 - La hora "en vivo" de la vista previa usa la hora del equipo que visualiza.
 - Las medidas son píxeles del diseño; no hay perfiles de dispositivos concretos.

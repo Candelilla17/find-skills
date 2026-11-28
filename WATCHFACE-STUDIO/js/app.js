@@ -193,3 +193,12 @@ export function formatearPrecio(precio, moneda = 'USD') {
     return `${valor.toFixed(2)} ${moneda}`;
   }
 }
+
+/** Texto que describe si una esfera se puede instalar en la marca (valores: "no", "pendiente", "no_aplica"). */
+export function etiquetaInstalable(valor) {
+  return {
+    no: 'No instalable (solo referencia)',
+    pendiente: 'Instalable con generador específico (pendiente)',
+    no_aplica: 'Sin formato de instalación',
+  }[valor] ?? 'Estado desconocido';
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Elige marca y modelo de reloj para diseñar una esfera compatible.">
+  <title>Diseñar por marca | WatchFace Studio</title>
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/store.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <header class="main-header">
+    <a class="logo" href="../index.html">WATCHFACE STUDIO</a>
+    <nav class="main-nav" aria-label="Principal">
+      <a href="../index.html">Inicio</a>
+      <a href="editor.html">Diseñador</a>
+      <a href="mis-disenos.html">Mis diseños</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="tienda.html">Tienda</a>
+    </nav>
+  </header>
+
+  <main class="bloque-pagina">
+    <section class="cabecera-pagina">
+      <div>
+        <span class="paso">Opción por marca</span>
+        <h1>Elige marca y modelo</h1>
+        <p class="texto-suave">La esfera se crea con la forma y la resolución del modelo. Cada marca indica si sus esferas se pueden instalar y en qué formato.</p>
+      </div>
+      <a class="btn" href="../index.html#seleccion-reloj">Elegir solo el tipo de reloj</a>
+    </section>
+
+    <section class="tarjeta-seccion" aria-labelledby="titulo-paso-marca">
+      <h2 id="titulo-paso-marca">1. Marca</h2>
+      <div id="lista-marcas" class="rejilla-marcas" aria-live="polite"></div>
+      <p id="estado-marcas" class="estado" hidden></p>
+    </section>
+
+    <section class="tarjeta-seccion" aria-labelledby="titulo-paso-modelo">
+      <h2 id="titulo-paso-modelo">2. Modelo</h2>
+      <div id="lista-modelos" class="rejilla-modelos">
+        <p class="ayuda">Primero elige una marca.</p>
+      </div>
+    </section>
+
+    <section class="tarjeta-seccion" aria-labelledby="titulo-paso-compatibilidad">
+      <h2 id="titulo-paso-compatibilidad">3. Compatibilidad y diseño</h2>
+      <div id="resumen-marca" aria-live="polite">
+        <p class="ayuda">Elige una marca y un modelo para ver su compatibilidad.</p>
+      </div>
+      <div class="acciones acciones-marca">
+        <a id="btn-disenar" class="btn btn-primario btn-grande" href="#" aria-disabled="true">Diseñar para este modelo</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>WATCHFACE STUDIO © 2026</p>
+  </footer>
+
+  <script type="module" src="../js/marcas.js"></script>
+</body>
+</html>

@@ -28,20 +28,38 @@
     <!-- HERRAMIENTAS: elementos agrupados y archivos -->
     <aside class="panel panel-izquierdo" aria-label="Herramientas">
       <section class="grupo-herramientas">
-        <h2 class="titulo-panel">Texto</h2>
+        <h2 class="titulo-panel">Hora</h2>
         <div class="rejilla-herramientas">
-          <button type="button" class="btn" data-agregar="texto" title="Texto libre con tipografía, color y sombra">Texto</button>
-          <button type="button" class="btn" data-agregar="hora_digital" title="Hora en formato digital">Hora digital</button>
-          <button type="button" class="btn" data-agregar="fecha" title="Fecha del día">Fecha</button>
+          <button type="button" class="btn" data-agregar="hora_digital" title="Hora en formato digital, de 24 o 12 horas">Hora digital</button>
+          <button type="button" class="btn" data-agregar="hora_palabras" title="La hora escrita con palabras: Son las diez y diez">Hora en palabras</button>
+          <button type="button" class="btn" data-agregar="hora_binaria" title="Hora en binario: horas, minutos y segundos con puntos">Hora binaria</button>
+          <button type="button" class="btn" data-agregar="hora_zona" title="Hora de otra ciudad o zona horaria">Segunda zona</button>
+          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="hora">Manecilla horas</button>
+          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="minuto">Manecilla minutos</button>
+          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="segundo">Manecilla segundos</button>
         </div>
       </section>
 
       <section class="grupo-herramientas">
-        <h2 class="titulo-panel">Indicadores</h2>
+        <h2 class="titulo-panel">Fecha</h2>
         <div class="rejilla-herramientas">
-          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="hora">Manecilla horas</button>
-          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="minuto">Manecilla minutos</button>
-          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="segundo">Manecilla segundos</button>
+          <button type="button" class="btn" data-agregar="fecha" title="Día, semana o mes en varios formatos">Fecha</button>
+          <button type="button" class="btn" data-agregar="calendario" title="Calendario del mes actual con el día de hoy resaltado">Calendario</button>
+        </div>
+      </section>
+
+      <section class="grupo-herramientas">
+        <h2 class="titulo-panel">Mensajes</h2>
+        <div class="rejilla-herramientas">
+          <button type="button" class="btn" data-agregar="mensajes" title="Burbuja con remitente, texto y contador de mensajes nuevos">Mensaje de texto</button>
+        </div>
+        <p class="ayuda">Es un diseño de ejemplo: muestra el texto que escribes. No envía ni recibe SMS reales.</p>
+      </section>
+
+      <section class="grupo-herramientas">
+        <h2 class="titulo-panel">Texto e indicadores</h2>
+        <div class="rejilla-herramientas">
+          <button type="button" class="btn" data-agregar="texto" title="Texto libre con tipografía, color y sombra">Texto</button>
           <button type="button" class="btn" data-agregar="marcadores" title="Puntos, líneas o números alrededor de la esfera">Marcadores</button>
           <button type="button" class="btn" data-agregar="bateria" title="Indicador de batería">Batería</button>
           <button type="button" class="btn" data-agregar="gps" title="Icono GPS, barras de señal y coordenadas">GPS</button>
@@ -96,7 +114,7 @@
       </p>
     </section>
 
-    <!-- PROPIEDADES: proyecto, fondo, capas y elemento seleccionado -->
+    <!-- PROPIEDADES: proyecto, compatibilidad, fondo, capas y elemento seleccionado -->
     <aside class="panel panel-derecho" aria-label="Propiedades">
       <section class="bloque-panel">
         <h2 class="titulo-panel">Proyecto</h2>
@@ -105,6 +123,7 @@
           <input type="text" id="nombre-diseno" maxlength="80">
         </label>
         <p id="resumen-diseno" class="ayuda"></p>
+        <div id="compatibilidad" class="compatibilidad" aria-live="polite" hidden></div>
         <div class="fila-botones">
           <button type="button" id="btn-guardar" class="btn btn-primario" title="Guardar (Ctrl+S)">Guardar</button>
           <button type="button" id="btn-exportar-json" class="btn">Exportar JSON</button>
@@ -175,7 +194,7 @@
         <dt>Esc</dt><dd>Quitar la selección</dd>
         <dt>?</dt><dd>Mostrar esta ayuda</dd>
       </dl>
-      <p class="ayuda">Las imágenes admiten ajuste, zoom, desplazamiento, recorte circular, brillo, contraste, saturación y desenfoque. El GPS y el track muestran los valores que configuras; no leen datos del reloj.</p>
+      <p class="ayuda">El GPS, la batería, el track y los mensajes muestran los valores que configuras; no leen datos del reloj, del teléfono ni de la red. Los diseños de marca indican si la esfera se puede instalar en ese modelo.</p>
       <div class="acciones">
         <button type="submit" class="btn btn-primario">Entendido</button>
       </div>

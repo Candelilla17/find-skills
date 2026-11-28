@@ -95,6 +95,8 @@ export function validarDiseno(datos) {
     id: typeof datos.id === 'string' && datos.id ? datos.id.slice(0, 64) : idUnico(),
     nombre: String(datos.nombre ?? 'Sin título').trim().slice(0, 80) || 'Sin título',
     tipo: typeof datos.tipo === 'string' ? datos.tipo.slice(0, 40) : 'circular',
+    marca: typeof datos.marca === 'string' ? datos.marca.slice(0, 60) : '',
+    modelo: typeof datos.modelo === 'string' ? datos.modelo.slice(0, 60) : '',
     forma: datos.forma,
     ancho,
     alto,

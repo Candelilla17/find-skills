@@ -1,6 +1,6 @@
 // Diseñador visual: escenario y arrastre, capas, barra contextual, propiedades,
 // historial (deshacer/rehacer), guardado y exportación.
-import { cargarDatos, escapar, mostrarAviso } from './app.js';
+import { cargarDatos, escapar, etiquetaInstalable, mostrarAviso } from './app.js';
 import { obtenerHora, renderizarDiseno, generarPng, generarPresentacion } from './reloj.js';
 import {
   FUENTES_BASE, ETIQUETAS_TIPO, alCargarRecurso, camposDe, clonarElemento,
@@ -29,6 +29,11 @@ const CAMPOS_RAPIDOS = {
   track: ['valor', 'texto', 'color', 'colorFondo'],
   arena: ['automatico', 'llenado', 'color', 'colorArena'],
   imagen: ['ajuste', 'recorte', 'zoom', 'brillo', 'contraste', 'saturacion'],
+  hora_palabras: ['fuente', 'tamano', 'peso', 'sombra', 'color'],
+  hora_binaria: ['tamano', 'color', 'colorApagado'],
+  hora_zona: ['zona', 'formato', 'tamano', 'color', 'fuente'],
+  calendario: ['fuente', 'tamano', 'color', 'colorHoy'],
+  mensajes: ['remitente', 'texto', 'badge', 'tamano', 'color', 'colorFondo'],
 };
 
 const ui = {};
@@ -49,6 +54,7 @@ const estado = {
   pendiente: false,
   sinGuardar: false,
   fuentesRegistradas: new Set(),
+  marcas: [],
 };
 
 const clamp = (valor, min, max) => Math.min(max, Math.max(min, valor));
@@ -72,7 +78,10 @@ async function crearDesdeParametros(params) {
   const ancho = medidaValida(params.get('ancho')) ?? predeterminada.ancho;
   const alto = medidaValida(params.get('alto')) ?? predeterminada.alto;
   const plantilla = estado.plantillas.find((p) => p.id === params.get('plantilla')) ?? estado.plantillas[0];
-  return crearDisenoNuevo({ tipo, ancho, alto, plantilla });
+  const diseno = crearDisenoNuevo({ tipo, ancho, alto, plantilla });
+  diseno.marca = params.get('marca') ?? '';
+  diseno.modelo = params.get('modelo') ?? '';
+  return diseno;
 }
 
 async function cargarDisenoInicial(params) {
@@ -119,6 +128,7 @@ async function iniciar() {
     estado.diseno = await crearDesdeParametros(new URLSearchParams());
   }
 
+  estado.marcas = await cargarDatos('marcas.json').catch(() => []);
   alCargarRecurso(render);
   enlazarEventos();
   await registrarFuentesPersonalizadas();
@@ -164,6 +174,7 @@ function enlazarReferencias() {
     eliminar: id('#btn-eliminar'),
     indicador: id('#indicador-guardado'),
     estadoTexto: id('#texto-estado'),
+    compatibilidad: id('#compatibilidad'),
   });
 }
 
@@ -546,6 +557,7 @@ async function alSubirFuente(evento) {
 
 function actualizarTodo() {
   actualizarPanelDiseno();
+  actualizarCompatibilidad();
   actualizarFondo();
   actualizarCapas();
   actualizarPropiedades();
@@ -733,6 +745,24 @@ function alEditarCampo(evento) {
   if (clave === 'nombre') actualizarCapas();
   sincronizarControles(el);
   render();
+}
+
+/** Bloque de compatibilidad con la marca y el modelo elegidos (oculto si el diseño es genérico). */
+function actualizarCompatibilidad() {
+  const marca = estado.marcas.find((m) => m.id === estado.diseno.marca);
+  if (!marca) {
+    ui.compatibilidad.hidden = true;
+    ui.compatibilidad.innerHTML = '';
+    return;
+  }
+  const modelo = marca.modelos.find((m) => m.id === estado.diseno.modelo);
+  ui.compatibilidad.hidden = false;
+  ui.compatibilidad.innerHTML = `
+    <h3>${escapar(marca.nombre)}${modelo ? ` · ${escapar(modelo.nombre)}` : ''}</h3>
+    <p class="chip-instalable chip-${escapar(marca.instalable)}">${escapar(etiquetaInstalable(marca.instalable))}</p>
+    <p class="ayuda">${escapar(marca.resumen)}</p>
+    <p class="ayuda">Exportación: ${escapar(marca.exportacion.join(', '))}.</p>
+    ${modelo ? '<p class="ayuda">Resolución de referencia: confirma la ficha técnica del modelo antes de fabricar.</p>' : ''}`;
 }
 
 function actualizarEstado() {

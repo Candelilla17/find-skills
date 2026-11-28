@@ -6,10 +6,24 @@ export const FUENTES_BASE = ['Arial', 'Georgia', 'Verdana', 'Courier New'];
 /** Hora usada en la vista fija de edición (10:10:30, la pose habitual en catálogos). */
 export const HORA_FIJA = Object.freeze({ h: 10, m: 10, s: 30 });
 
+/** Zonas horarias ofrecidas para la segunda hora del reloj. */
+export const ZONAS = Object.freeze([
+  { id: 'Europe/Madrid', nombre: 'Madrid' },
+  { id: 'America/Mexico_City', nombre: 'Ciudad de México' },
+  { id: 'America/Bogota', nombre: 'Bogotá' },
+  { id: 'America/New_York', nombre: 'Nueva York' },
+  { id: 'Asia/Tokyo', nombre: 'Tokio' },
+]);
+
 export const ETIQUETAS_TIPO = Object.freeze({
   texto: 'Texto',
   hora_digital: 'Hora digital',
+  hora_palabras: 'Hora en palabras',
+  hora_binaria: 'Hora binaria',
+  hora_zona: 'Segunda zona',
   fecha: 'Fecha',
+  calendario: 'Calendario',
+  mensajes: 'Mensaje',
   bateria: 'Batería',
   gps: 'GPS',
   arena: 'Reloj de arena',
@@ -20,10 +34,17 @@ export const ETIQUETAS_TIPO = Object.freeze({
 });
 
 const ROMANOS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+const NUMEROS_ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez',
+  'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte',
+  'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete',
+  'veintiocho', 'veintinueve'];
+const HORAS_ES = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];
+const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const COLOR_HEX = /^#[0-9a-f]{6}$/i;
 const SRC_IMAGEN = /^data:image\/(png|jpeg|webp);base64,/;
 const CLAVES_BASE = new Set(['nombre', 'color', 'x', 'y', 'rot', 'escala', 'opacidad']);
 const CLAVES_ESCALABLES = ['radio', 'tamano', 'largo', 'ancho', 'alto', 'grosor'];
+const TIPOS_TEXTO = new Set(['texto', 'hora_digital', 'hora_palabras', 'hora_zona', 'fecha']);
 
 // ---------------------------------------------------------------------------
 // Definición de campos editables (panel de propiedades y barra contextual)
@@ -54,8 +75,12 @@ const FORMATO_FECHA = {
   clave: 'formato', etiqueta: 'Formato', tipo: 'select',
   opciones: [
     { valor: 'dia-numero', etiqueta: 'Solo el día (28)' },
-    { valor: 'dia-semana', etiqueta: 'Día de la semana (sáb 28)' },
+    { valor: 'dia-semana', etiqueta: 'Día y semana corta (sáb 28)' },
     { valor: 'fecha-completa', etiqueta: 'Fecha completa (sáb, 28 nov)' },
+    { valor: 'dia-mes', etiqueta: 'Día y mes (28 nov)' },
+    { valor: 'numerico', etiqueta: 'Numérica (28/11)' },
+    { valor: 'semana-larga', etiqueta: 'Día de la semana (sábado)' },
+    { valor: 'mes-anio', etiqueta: 'Mes y año (noviembre 2026)' },
   ],
 };
 
@@ -94,6 +119,11 @@ const SOMBRA = {
   ],
 };
 
+const ZONA = {
+  clave: 'zona', etiqueta: 'Zona horaria', tipo: 'select',
+  opciones: ZONAS.map((z) => ({ valor: z.id, etiqueta: z.nombre })),
+};
+
 const AJUSTE = {
   clave: 'ajuste', etiqueta: 'Ajuste', tipo: 'select',
   opciones: [
@@ -126,7 +156,31 @@ const APARIENCIA = [CAMPO.rot, CAMPO.escala, CAMPO.opacidad];
 const CAMPOS_TIPO = {
   texto: [CAMPO.nombre, CAMPO.texto, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
   hora_digital: [CAMPO.nombre, FORMATO_HORA, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
+  hora_palabras: [CAMPO.nombre, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
+  hora_binaria: [
+    CAMPO.nombre,
+    { clave: 'tamano', etiqueta: 'Tamaño del punto (px)', tipo: 'numero', min: 2, max: 100, paso: 1 },
+    CAMPO.color,
+    { clave: 'colorApagado', etiqueta: 'Color apagado', tipo: 'color' },
+    ...POSICION, ...APARIENCIA,
+  ],
+  hora_zona: [CAMPO.nombre, ZONA, FORMATO_HORA, CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA],
   fecha: [CAMPO.nombre, FORMATO_FECHA, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
+  calendario: [
+    CAMPO.nombre, CAMPO.fuente, CAMPO.tamano, CAMPO.color,
+    { clave: 'colorHoy', etiqueta: 'Color del día actual', tipo: 'color' },
+    ...POSICION, ...APARIENCIA,
+  ],
+  mensajes: [
+    CAMPO.nombre,
+    { clave: 'remitente', etiqueta: 'Remitente', tipo: 'texto' },
+    { clave: 'texto', etiqueta: 'Mensaje', tipo: 'texto' },
+    CAMPO.fuente, CAMPO.tamano,
+    { clave: 'badge', etiqueta: 'Mensajes nuevos (contador)', tipo: 'rango', min: 0, max: 99, paso: 1 },
+    CAMPO.color,
+    { clave: 'colorFondo', etiqueta: 'Color de la burbuja', tipo: 'color' },
+    ...POSICION, ...APARIENCIA,
+  ],
   bateria: [
     CAMPO.nombre,
     { clave: 'nivel', etiqueta: 'Nivel mostrado (%)', tipo: 'rango', min: 0, max: 100, paso: 1 },
@@ -232,14 +286,30 @@ function defectos(tipo, { ancho, alto }, datos = {}) {
       return { ...base, texto: 'Texto', fuente: 'Arial', tamano: 32, peso: 'normal', sombra: 'no' };
     case 'hora_digital':
       return { ...base, formato: '24', fuente: 'Verdana', tamano: Math.round(lado * 0.16), peso: 'normal', sombra: 'no' };
+    case 'hora_palabras':
+      return { ...base, y: Math.round(alto * 0.36), fuente: 'Georgia', tamano: Math.round(lado * 0.055), peso: 'normal', sombra: 'no' };
+    case 'hora_binaria':
+      return { ...base, tamano: Math.max(2, Math.round(lado * 0.03)), color: '#7dd3fc', colorApagado: '#2a3143' };
+    case 'hora_zona':
+      return { ...base, y: Math.round(alto * 0.6), zona: 'Europe/Madrid', formato: '24', fuente: 'Arial', tamano: Math.round(lado * 0.06), color: '#9aa3b5' };
     case 'fecha':
       return { ...base, formato: 'dia-numero', fuente: 'Arial', tamano: 18, color: '#9aa3b5', peso: 'normal', sombra: 'no' };
+    case 'calendario':
+      return { ...base, y: Math.round(alto * 0.62), fuente: 'Arial', tamano: Math.max(6, Math.round(lado * 0.03)), color: '#e5e7eb', colorHoy: '#38bdf8' };
+    case 'mensajes':
+      return {
+        ...base, y: Math.round(alto * 0.84), remitente: 'Ana', texto: 'Hola, ¿nos vemos a las 18:00?', fuente: 'Arial',
+        tamano: Math.max(6, Math.round(lado * 0.04)), badge: 2, color: '#f5f6fa', colorFondo: '#1f2937',
+      };
     case 'bateria':
       return { ...base, nivel: 75, tamano: 14, color: '#34d399' };
     case 'gps':
       return { ...base, y: Math.round(alto * 0.3), texto: '41.39° N · 2.17° E', senal: 3, tamano: Math.max(4, Math.round(lado * 0.05)), color: '#7dd3fc' };
     case 'arena':
-      return { ...base, y: Math.round(alto * 0.86), automatico: 'tiempo', llenado: 50, tamano: Math.round(lado * 0.18), color: '#e5e7eb', colorArena: '#f59e0b' };
+      return {
+        ...base, y: Math.round(alto * 0.86), automatico: 'tiempo', llenado: 50, tamano: Math.round(lado * 0.18),
+        color: '#e5e7eb', colorArena: '#f59e0b',
+      };
     case 'track':
       return {
         ...base, valor: 65, radio: Math.round(lado * 0.42), grosor: Math.max(2, Math.round(lado * 0.05)),
@@ -379,6 +449,8 @@ export function crearDisenoNuevo({ tipo, ancho, alto, plantilla, nombre }) {
     forma: tipo.forma,
     ancho,
     alto,
+    marca: '',
+    modelo: '',
     fondo: normalizarFondo(plantilla?.fondo),
     fuentes: [],
     elementos: plantilla ? elementosDePlantilla(plantilla, ancho, alto) : [],
@@ -388,7 +460,7 @@ export function crearDisenoNuevo({ tipo, ancho, alto, plantilla, nombre }) {
 }
 
 // ---------------------------------------------------------------------------
-// Texto y hora
+// Horas: formatos, palabras, zonas horarias
 // ---------------------------------------------------------------------------
 
 export function formatearHora({ h, m }, formato) {
@@ -400,19 +472,75 @@ export function formatearHora({ h, m }, formato) {
   return `${String(h).padStart(2, '0')}:${minutos}`;
 }
 
+/** La hora escrita con palabras en español: "Son las diez y diez", "Es la una en punto". */
+export function horaEnPalabras({ h, m }) {
+  let hora = h;
+  let sufijo;
+  if (m === 0) sufijo = ' en punto';
+  else if (m === 15) sufijo = ' y cuarto';
+  else if (m === 30) sufijo = ' y media';
+  else if (m === 45) { sufijo = ' menos cuarto'; hora = (h + 1) % 24; }
+  else if (m < 30) sufijo = ` y ${NUMEROS_ES[m]}`;
+  else { sufijo = ` menos ${NUMEROS_ES[60 - m]}`; hora = (h + 1) % 24; }
+
+  const numeroHora = hora % 12;
+  const prefijo = numeroHora === 1 ? 'Es la una' : `Son las ${HORAS_ES[numeroHora]}`;
+  return `${prefijo}${sufijo}`;
+}
+
+/** Hora actual de una zona horaria (IANA), sin depender de la zona del equipo. */
+export function horaDeZona(zona, ahora = new Date()) {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zona,
+  }).formatToParts(ahora);
+  const valor = (tipo) => Number(partes.find((p) => p.type === tipo)?.value);
+  return { h: valor('hour'), m: valor('minute') };
+}
+
+export function formatearZona(zona, formato = '24', ahora = new Date()) {
+  try {
+    return formatearHora(horaDeZona(zona, ahora), formato);
+  } catch {
+    return '--:--';
+  }
+}
+
 export function formatearFecha(formato, fecha = new Date()) {
-  const opciones = formato === 'dia-semana'
-    ? { weekday: 'short', day: 'numeric' }
-    : formato === 'fecha-completa'
-      ? { weekday: 'short', day: 'numeric', month: 'short' }
-      : { day: 'numeric' };
+  if (formato === 'numerico') {
+    return `${String(fecha.getDate()).padStart(2, '0')}/${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const opciones = {
+    'dia-numero': { day: 'numeric' },
+    'dia-semana': { weekday: 'short', day: 'numeric' },
+    'fecha-completa': { weekday: 'short', day: 'numeric', month: 'short' },
+    'dia-mes': { day: 'numeric', month: 'short' },
+    'semana-larga': { weekday: 'long' },
+    'mes-anio': { month: 'long', year: 'numeric' },
+  }[formato] ?? { day: 'numeric' };
   return new Intl.DateTimeFormat('es', opciones).format(fecha).replace(/\./g, '');
 }
 
+/** Datos del mes actual para el calendario: título, columna del día 1 (lunes = 0), días y día de hoy. */
+export function datosCalendario(ahora = new Date()) {
+  const anio = ahora.getFullYear();
+  const mes = ahora.getMonth();
+  const titulo = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(ahora);
+  return {
+    titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1),
+    primero: (new Date(anio, mes, 1).getDay() + 6) % 7,
+    dias: new Date(anio, mes + 1, 0).getDate(),
+    hoy: ahora.getDate(),
+  };
+}
+
 function contenidoTexto(el, hora) {
-  if (el.tipo === 'hora_digital') return formatearHora(hora, el.formato);
-  if (el.tipo === 'fecha') return formatearFecha(el.formato);
-  return el.texto ?? '';
+  switch (el.tipo) {
+    case 'hora_digital': return formatearHora(hora, el.formato);
+    case 'hora_palabras': return horaEnPalabras(hora);
+    case 'hora_zona': return formatearZona(el.zona, el.formato);
+    case 'fecha': return formatearFecha(el.formato);
+    default: return el.texto ?? '';
+  }
 }
 
 function fuenteCss(nombre, tamano, peso = 'normal') {
@@ -474,19 +602,74 @@ function geometriaGps(ctx, el) {
   };
 }
 
+/** Medidas del calendario: celdas de 1.6 × el tamaño de letra, 8 filas (título, días de la semana y 6 semanas). */
+function medidasCalendario(el) {
+  const celda = el.tamano * 1.6;
+  return { celda, W: celda * 7, H: celda * 8 };
+}
+
+function medidasBinaria(el) {
+  const r = el.tamano * 0.42;
+  const cs = el.tamano * 2.4;
+  const rs = el.tamano * 1.9;
+  return { r, cs, rs };
+}
+
+function medirTexto(ctx, texto, fuente, tamano, peso = 'normal') {
+  ctx.save();
+  ctx.font = fuenteCss(fuente, tamano, peso);
+  const ancho = ctx.measureText(texto).width;
+  ctx.restore();
+  return ancho;
+}
+
+/** Parte un texto en líneas que no superen `maxAncho`; el ctx debe tener la fuente ya fijada. */
+function dividirEnLineas(ctx, texto, maxAncho) {
+  const palabras = String(texto ?? '').split(/\s+/).filter(Boolean);
+  const lineas = [];
+  let actual = '';
+  for (const palabra of palabras) {
+    const candidata = actual ? `${actual} ${palabra}` : palabra;
+    if (!actual || ctx.measureText(candidata).width <= maxAncho) {
+      actual = candidata;
+    } else {
+      lineas.push(actual);
+      actual = palabra;
+    }
+  }
+  if (actual || !lineas.length) lineas.push(actual);
+  return lineas;
+}
+
+/** Burbuja de mensaje: remitente, texto en hasta tres líneas y contador opcional. */
+function geometriaMensaje(ctx, el) {
+  const t = el.tamano;
+  const pad = t * 0.7;
+  const maxTexto = t * 13;
+  ctx.save();
+  ctx.font = fuenteCss(el.fuente, t);
+  const lineas = dividirEnLineas(ctx, el.texto, maxTexto).slice(0, 3);
+  const anchoTexto = Math.max(0, ...lineas.map((linea) => ctx.measureText(linea).width));
+  ctx.font = fuenteCss(el.fuente, t * 0.8, 'negrita');
+  const anchoRemitente = ctx.measureText(el.remitente || '').width;
+  ctx.restore();
+  return {
+    t,
+    pad,
+    lineas,
+    ancho: Math.max(anchoTexto, anchoRemitente, t * 4) + pad * 2,
+    alto: pad * 2 + (1 + lineas.length) * t * 1.3,
+  };
+}
+
 /** Caja local (sin transformar) que ocupa el elemento, centrada en su origen. */
 export function limitesLocales(ctx, el, hora = HORA_FIJA) {
+  if (TIPOS_TEXTO.has(el.tipo)) {
+    const ancho = Math.max(medirTexto(ctx, contenidoTexto(el, hora), el.fuente, el.tamano, el.peso), 4);
+    const alto = el.tamano * 1.2;
+    return { x0: -ancho / 2, y0: -alto / 2, x1: ancho / 2, y1: alto / 2 };
+  }
   switch (el.tipo) {
-    case 'texto':
-    case 'hora_digital':
-    case 'fecha': {
-      ctx.save();
-      ctx.font = fuenteCss(el.fuente, el.tamano, el.peso);
-      const ancho = Math.max(ctx.measureText(contenidoTexto(el, hora)).width, 4);
-      ctx.restore();
-      const alto = el.tamano * 1.2;
-      return { x0: -ancho / 2, y0: -alto / 2, x1: ancho / 2, y1: alto / 2 };
-    }
     case 'bateria': {
       const ancho = el.tamano * 2.6;
       const alto = el.tamano;
@@ -495,6 +678,21 @@ export function limitesLocales(ctx, el, hora = HORA_FIJA) {
     case 'gps': {
       const g = geometriaGps(ctx, el);
       return { x0: -g.W / 2, y0: -g.H / 2, x1: g.W / 2, y1: g.H / 2 };
+    }
+    case 'hora_binaria': {
+      const { r, cs, rs } = medidasBinaria(el);
+      return { x0: -cs - r, y0: -2.5 * rs - r, x1: cs + r, y1: 2.5 * rs + r };
+    }
+    case 'calendario': {
+      const { W, H } = medidasCalendario(el);
+      return { x0: -W / 2, y0: -H / 2, x1: W / 2, y1: H / 2 };
+    }
+    case 'mensajes': {
+      const g = geometriaMensaje(ctx, el);
+      return {
+        x0: -g.ancho / 2 - g.t * 0.2, y0: -g.alto / 2 - g.t * 0.9,
+        x1: g.ancho / 2 + g.t * 0.9, y1: g.alto / 2 + g.t * 0.2,
+      };
     }
     case 'arena': {
       const alto = el.tamano;
@@ -740,6 +938,97 @@ function dibujarTrack(ctx, el) {
   }
 }
 
+/** Hora binaria: seis filas (32 a 1) por columna para horas, minutos y segundos. */
+function dibujarBinaria(ctx, el, hora) {
+  const { r, cs, rs } = medidasBinaria(el);
+  [hora.h, hora.m, hora.s].forEach((valor, columna) => {
+    const x = (columna - 1) * cs;
+    for (let fila = 0; fila < 6; fila++) {
+      const peso = 2 ** (5 - fila);
+      const y = (fila - 2.5) * rs;
+      ctx.beginPath();
+      ctx.fillStyle = valor & peso ? el.color : el.colorApagado;
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+/** Calendario del mes actual: título, letras de los días y el día de hoy resaltado. */
+function dibujarCalendario(ctx, el) {
+  const { celda: c, W, H } = medidasCalendario(el);
+  const datos = datosCalendario();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = fuenteCss(el.fuente, el.tamano * 0.9, 'negrita');
+  ctx.fillText(datos.titulo, 0, -H / 2 + c * 0.5);
+
+  ctx.save();
+  ctx.globalAlpha *= 0.6;
+  ctx.font = fuenteCss(el.fuente, el.tamano * 0.75);
+  DIAS_CORTOS.forEach((letra, i) => ctx.fillText(letra, -W / 2 + c * i + c / 2, -H / 2 + c * 1.5));
+  ctx.restore();
+
+  ctx.font = fuenteCss(el.fuente, el.tamano);
+  for (let dia = 1; dia <= datos.dias; dia++) {
+    const indice = datos.primero + dia - 1;
+    const cx = -W / 2 + (indice % 7) * c + c / 2;
+    const cy = -H / 2 + c * 2.5 + Math.floor(indice / 7) * c;
+    if (dia === datos.hoy) {
+      ctx.save();
+      ctx.fillStyle = el.colorHoy;
+      ctx.beginPath();
+      ctx.arc(cx, cy, c * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0b0d12';
+      ctx.fillText(String(dia), cx, cy);
+      ctx.restore();
+    } else {
+      ctx.fillText(String(dia), cx, cy);
+    }
+  }
+}
+
+/** Mensaje de texto en burbuja, con remitente y contador de mensajes nuevos. */
+function dibujarMensaje(ctx, el) {
+  const g = geometriaMensaje(ctx, el);
+  const x0 = -g.ancho / 2;
+  const y0 = -g.alto / 2;
+
+  ctx.fillStyle = el.colorFondo;
+  ctx.beginPath();
+  rectanguloRedondeado(ctx, x0, y0, g.ancho, g.alto, g.t * 0.8);
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = el.color;
+  ctx.save();
+  ctx.globalAlpha *= 0.7;
+  ctx.font = fuenteCss(el.fuente, g.t * 0.8, 'negrita');
+  ctx.fillText(el.remitente || '', x0 + g.pad, y0 + g.pad + g.t * 0.65);
+  ctx.restore();
+
+  ctx.font = fuenteCss(el.fuente, g.t);
+  g.lineas.forEach((linea, i) => {
+    ctx.fillText(linea, x0 + g.pad, y0 + g.pad + g.t * 1.3 * (i + 1) + g.t * 0.65);
+  });
+
+  if (el.badge > 0) {
+    const bx = x0 + g.ancho;
+    const by = y0;
+    ctx.beginPath();
+    ctx.fillStyle = '#f87171';
+    ctx.arc(bx, by, g.t * 0.75, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = fuenteCss(el.fuente, Math.round(g.t * 0.8), 'negrita');
+    ctx.fillText(String(Math.min(99, el.badge)), bx, by);
+  }
+}
+
 function dibujarMarcadores(ctx, el) {
   const n = el.cantidad;
   for (let i = 0; i < n; i++) {
@@ -846,42 +1135,28 @@ export function dibujarElemento(ctx, el, hora = HORA_FIJA) {
   ctx.fillStyle = el.color;
   ctx.strokeStyle = el.color;
 
-  const esTexto = el.tipo === 'texto' || el.tipo === 'hora_digital' || el.tipo === 'fecha';
-  if (esTexto && el.sombra === 'si') {
+  if (TIPOS_TEXTO.has(el.tipo) && el.sombra === 'si') {
     ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
     ctx.shadowBlur = Math.max(2, el.tamano * 0.18);
     ctx.shadowOffsetY = Math.max(1, el.tamano * 0.06);
   }
 
-  switch (el.tipo) {
-    case 'texto':
-    case 'hora_digital':
-    case 'fecha':
-      dibujarTexto(ctx, contenidoTexto(el, hora), el.fuente, el.tamano, el.peso);
-      break;
-    case 'bateria':
-      dibujarBateria(ctx, el);
-      break;
-    case 'gps':
-      dibujarGps(ctx, el);
-      break;
-    case 'arena':
-      dibujarArena(ctx, el, hora);
-      break;
-    case 'track':
-      dibujarTrack(ctx, el);
-      break;
-    case 'marcadores':
-      dibujarMarcadores(ctx, el);
-      break;
-    case 'manecilla':
-      dibujarManecilla(ctx, el);
-      break;
-    case 'imagen':
-      dibujarImagen(ctx, el);
-      break;
-    default:
-      break;
+  if (TIPOS_TEXTO.has(el.tipo)) {
+    dibujarTexto(ctx, contenidoTexto(el, hora), el.fuente, el.tamano, el.peso);
+  } else {
+    switch (el.tipo) {
+      case 'bateria': dibujarBateria(ctx, el); break;
+      case 'gps': dibujarGps(ctx, el); break;
+      case 'hora_binaria': dibujarBinaria(ctx, el, hora); break;
+      case 'calendario': dibujarCalendario(ctx, el); break;
+      case 'mensajes': dibujarMensaje(ctx, el); break;
+      case 'arena': dibujarArena(ctx, el, hora); break;
+      case 'track': dibujarTrack(ctx, el); break;
+      case 'marcadores': dibujarMarcadores(ctx, el); break;
+      case 'manecilla': dibujarManecilla(ctx, el); break;
+      case 'imagen': dibujarImagen(ctx, el); break;
+      default: break;
+    }
   }
   ctx.restore();
 }
@@ -905,4 +1180,9 @@ export function dibujarSeleccion(ctx, el, hora = HORA_FIJA) {
   ctx.arc(0, 0, 3 / m.escala, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+}
+
+/** Números en palabras (uso interno de la hora en letras). */
+export function numeroEnPalabras(n) {
+  return NUMEROS_ES[n] ?? String(n);
 }

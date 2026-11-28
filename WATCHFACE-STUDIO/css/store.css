@@ -286,3 +286,70 @@
   color: var(--texto-suave);
   font-size: 0.9rem;
 }
+
+/* ---------- Opción por marca ---------- */
+.rejilla-marcas,
+.rejilla-modelos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.8rem;
+}
+
+.tarjeta-marca,
+.tarjeta-modelo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.9rem;
+  text-align: left;
+  font: inherit;
+  color: var(--texto);
+  background: var(--fondo-elevado);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color var(--transicion), transform var(--transicion);
+}
+
+.tarjeta-marca:hover,
+.tarjeta-modelo:hover { border-color: #3b4560; transform: translateY(-2px); }
+
+.tarjeta-marca[aria-pressed="true"],
+.tarjeta-modelo[aria-pressed="true"] {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento) inset;
+}
+
+.marca-nombre { font-weight: 800; font-size: 1rem; }
+.marca-sistema { color: var(--texto-suave); font-size: 0.85rem; }
+.tarjeta-modelo span { color: var(--texto-suave); font-size: 0.85rem; }
+
+.chip-instalable {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(148, 163, 184, 0.15);
+  color: var(--texto-suave);
+}
+
+.chip-no { background: rgba(248, 113, 113, 0.15); color: #fca5a5; }
+.chip-pendiente { background: rgba(251, 191, 36, 0.14); color: #fde68a; }
+.chip-no_aplica { background: rgba(148, 163, 184, 0.15); color: var(--texto-suave); }
+
+.lista-exportacion {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+.acciones-marca { margin-top: 1rem; justify-content: flex-start; }
+
+a[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
