@@ -166,6 +166,7 @@ Notas importantes:
 - Un **reloj no recibe** el código ni el archivo directamente. Se importan en un teléfono o computadora con WatchFace Studio.
 - El código contiene el diseño completo. Compártelo solo con quien quieras.
 - El paquete **no es un archivo instalable**. Cada tienda exige su propio formato; la lista de verificación del paquete indica los pasos.
+- **En el visor de artefactos** (el enlace publicado), las descargas usan la capacidad `downloads`: el visor muestra una confirmación y guarda solo si la persona acepta. Si el visor no ofrece descargas, la app lo indica en lugar de fallar en silencio.
 - No hay códigos QR en esta versión: la librería necesaria no se pudo verificar en el entorno de desarrollo. El código de texto cumple la misma función.
 
 ## Flujo de uso

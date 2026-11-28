@@ -205,8 +205,7 @@ async function alPulsarLista(evento) {
         categoria: nombreCategoria(publicacion.categoria),
         marcas,
       });
-      descargarArchivo(paquete, `${nombreArchivo(publicacion.titulo)}-tienda.zip`);
-      mostrarAviso('Paquete para otra tienda descargado.');
+      if (await descargarArchivo(paquete, `${nombreArchivo(publicacion.titulo)}-tienda.zip`)) mostrarAviso('Paquete para otra tienda descargado.');
     } else if (accion === 'situacion') {
       const nueva = publicacion.estado === 'publicado' ? 'borrador' : 'publicado';
       await guardarPublicacion({ ...publicacion, estado: nueva });

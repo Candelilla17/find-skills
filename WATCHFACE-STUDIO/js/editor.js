@@ -1016,8 +1016,8 @@ async function descargarPaqueteTienda() {
       categoria: tipo?.nombre ?? '',
       marcas: estado.marcas,
     });
-    descargarArchivo(paquete, `${nombreArchivo(estado.diseno.nombre)}-tienda.zip`);
-    mostrarAviso('Paquete para otra tienda descargado.');
+    const guardado = await descargarArchivo(paquete, `${nombreArchivo(estado.diseno.nombre)}-tienda.zip`);
+    if (guardado) mostrarAviso('Paquete para otra tienda descargado.');
   } catch (error) {
     mostrarAviso(`No se pudo crear el paquete: ${error.message}`, 'error');
   } finally {
@@ -1083,10 +1083,14 @@ async function guardar() {
   }
 }
 
-function exportarJson() {
-  const texto = exportarDisenoComoJson(estado.diseno);
-  descargarArchivo(new Blob([texto], { type: 'application/json' }), `${nombreArchivo(estado.diseno.nombre)}.json`);
-  mostrarAviso('Archivo JSON descargado.');
+async function exportarJson() {
+  try {
+    const texto = exportarDisenoComoJson(estado.diseno);
+    const guardado = await descargarArchivo(new Blob([texto], { type: 'application/json' }), `${nombreArchivo(estado.diseno.nombre)}.json`);
+    if (guardado) mostrarAviso('Archivo JSON descargado.');
+  } catch (error) {
+    mostrarAviso(error.message, 'error');
+  }
 }
 
 async function exportarPng() {
@@ -1097,8 +1101,8 @@ async function exportarPng() {
       recortar: ui.recortar.checked,
       hora: horaVista(),
     });
-    descargarArchivo(blob, `${nombreArchivo(estado.diseno.nombre)}.png`);
-    mostrarAviso('Imagen PNG exportada (2× el tamaño del reloj).');
+    const guardado = await descargarArchivo(blob, `${nombreArchivo(estado.diseno.nombre)}.png`);
+    if (guardado) mostrarAviso('Imagen PNG exportada (2× el tamaño del reloj).');
   } catch (error) {
     mostrarAviso(`No se pudo exportar la imagen: ${error.message}`, 'error');
   } finally {
@@ -1115,8 +1119,8 @@ async function exportarPresentacion() {
       hora: horaVista(),
       subtitulo: `${tipo?.nombre ?? 'Personalizado'} · ${estado.diseno.ancho} × ${estado.diseno.alto} px`,
     });
-    descargarArchivo(blob, `${nombreArchivo(estado.diseno.nombre)}-presentacion.png`);
-    mostrarAviso('Imagen de presentación exportada.');
+    const guardado = await descargarArchivo(blob, `${nombreArchivo(estado.diseno.nombre)}-presentacion.png`);
+    if (guardado) mostrarAviso('Imagen de presentación exportada.');
   } catch (error) {
     mostrarAviso(`No se pudo crear la presentación: ${error.message}`, 'error');
   } finally {

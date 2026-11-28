@@ -106,17 +106,15 @@ async function alPulsar(evento) {
 
     if (accion === 'json') {
       const blob = new Blob([exportarDisenoComoJson(diseno)], { type: 'application/json' });
-      descargarArchivo(blob, `${nombreArchivo(diseno.nombre)}.json`);
+      if (!(await descargarArchivo(blob, `${nombreArchivo(diseno.nombre)}.json`))) return;
     } else if (accion === 'png') {
       const blob = await generarPng(diseno, { escala: 2, recortar: true });
-      descargarArchivo(blob, `${nombreArchivo(diseno.nombre)}.png`);
-      mostrarAviso('Imagen PNG exportada (2× el tamaño del reloj).');
+      if (await descargarArchivo(blob, `${nombreArchivo(diseno.nombre)}.png`)) mostrarAviso('Imagen PNG exportada (2× el tamaño del reloj).');
     } else if (accion === 'paquete') {
       const tipoNombre = tipos.find((t) => t.id === diseno.tipo)?.nombre ?? 'Personalizado';
       const presentacion = await generarPresentacion(diseno, { tamano: 1200, subtitulo: `${tipoNombre} · ${diseno.ancho} × ${diseno.alto} px` });
       const paquete = await paqueteParaTienda({ diseno, presentacion, categoria: tipoNombre, marcas });
-      descargarArchivo(paquete, `${nombreArchivo(diseno.nombre)}-tienda.zip`);
-      mostrarAviso('Paquete para otra tienda descargado.');
+      if (await descargarArchivo(paquete, `${nombreArchivo(diseno.nombre)}-tienda.zip`)) mostrarAviso('Paquete para otra tienda descargado.');
     } else if (accion === 'eliminar') {
       if (!window.confirm(`¿Eliminar "${diseno.nombre}"? Esta acción no se puede deshacer.`)) return;
       await eliminarDiseno(id);

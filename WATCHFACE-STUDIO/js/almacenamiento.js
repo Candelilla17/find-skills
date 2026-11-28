@@ -203,7 +203,33 @@ export function nombreArchivo(texto) {
   return limpio || 'esfera';
 }
 
-export function descargarArchivo(blob, nombre) {
+const MENSAJE_DESCARGA = {
+  rejected_extension: 'Ese tipo de archivo no está permitido para descargar.',
+  too_large: 'El archivo es demasiado grande para descargarlo desde este visor.',
+  rate_limited: 'Ya hay una descarga pendiente. Espera un momento y vuelve a intentarlo.',
+  host_unavailable: 'Esta app no puede guardar archivos. Abre WatchFace Studio en un navegador para descargarlo.',
+  not_signed: 'No se pudo firmar el archivo para descargarlo.',
+};
+
+/**
+ * Entrega un archivo al usuario. Dentro del visor de artefactos usa la capacidad "downloads" (el visor
+ * pide confirmación y guarda solo si la persona acepta). En un navegador normal usa un enlace de descarga.
+ * Devuelve true si se guardó y false si la persona lo rechazó (no se reintenta). Lanza Error si no es posible.
+ */
+export async function descargarArchivo(blob, nombre) {
+  if (globalThis.claude?.use) {
+    const descargas = await globalThis.claude.use('downloads');
+    if (!descargas) {
+      throw new Error('La descarga de archivos no está disponible en este visor. Abre WatchFace Studio en tu navegador o usa el código de transferencia.');
+    }
+    try {
+      await descargas.save({ filename: nombre, data: blob });
+      return true;
+    } catch (error) {
+      if (error?.code === 'declined') return false;
+      throw new Error(MENSAJE_DESCARGA[error?.code] ?? 'No se pudo guardar el archivo en este visor.');
+    }
+  }
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement('a');
   enlace.href = url;
@@ -212,4 +238,5 @@ export function descargarArchivo(blob, nombre) {
   enlace.click();
   enlace.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }

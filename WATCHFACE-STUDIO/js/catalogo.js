@@ -120,9 +120,9 @@ async function alPulsarProducto(evento, producto) {
     const accion = boton.dataset.accion;
     if (accion === 'descargar-json') {
       const texto = exportarDisenoComoJson(producto.diseno);
-      descargarArchivo(new Blob([texto], { type: 'application/json' }), `${nombreArchivo(producto.titulo)}.json`);
+      if (!(await descargarArchivo(new Blob([texto], { type: 'application/json' }), `${nombreArchivo(producto.titulo)}.json`))) return;
     } else if (accion === 'descargar-png' && producto.imagenBlob) {
-      descargarArchivo(producto.imagenBlob, `${nombreArchivo(producto.titulo)}.png`);
+      await descargarArchivo(producto.imagenBlob, `${nombreArchivo(producto.titulo)}.png`);
     } else if (accion === 'agregar') {
       const ahora = new Date().toISOString();
       await guardarDiseno({
