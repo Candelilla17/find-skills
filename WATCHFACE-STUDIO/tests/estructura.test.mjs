@@ -26,6 +26,7 @@ const ARCHIVOS_ESPERADOS = [
   'js/almacenamiento.js',
   'js/catalogo.js',
   'js/ventas.js',
+  'js/mis-disenos.js',
   'data/tipos-reloj.json',
   'data/plantillas.json',
   'data/productos.json',

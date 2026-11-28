@@ -147,4 +147,4 @@ async function iniciar() {
   await renderizar();
 }
 
-iniciar();
+if (typeof document !== 'undefined') iniciar();

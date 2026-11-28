@@ -181,4 +181,15 @@ async function iniciarInicio() {
   });
 }
 
-iniciarInicio();
+if (typeof document !== 'undefined') iniciarInicio();
+
+/** Precio legible en la moneda indicada. Un precio de 0 se muestra como "Gratuito". */
+export function formatearPrecio(precio, moneda = 'USD') {
+  const valor = Number(precio) || 0;
+  if (valor === 0) return 'Gratuito';
+  try {
+    return new Intl.NumberFormat('es', { style: 'currency', currency: moneda }).format(valor);
+  } catch {
+    return `${valor.toFixed(2)} ${moneda}`;
+  }
+}

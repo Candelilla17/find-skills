@@ -276,3 +276,13 @@
     padding-right: 16px;
   }
 }
+
+.descripcion {
+  white-space: pre-line;
+  color: var(--texto-suave);
+}
+
+.sin-imagen {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}

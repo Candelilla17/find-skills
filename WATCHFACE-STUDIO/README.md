@@ -1,0 +1,180 @@
+# WatchFace Studio
+
+Estudio web para diseñar, guardar y preparar para la venta esferas digitales de reloj.
+No requiere cuenta, licencia ni clave de activación para usar el diseñador.
+
+## Estado por etapas
+
+| Etapa | Contenido | Estado |
+|-------|-----------|--------|
+| 1 | Estructura de carpetas, datos base, servidor local y pruebas de estructura | Completa |
+| 2 | Página principal, selección del tipo de reloj, resolución y plantilla inicial | Completa |
+| 3 | Editor visual: lienzo en tiempo real, selección, arrastre, capas, zoom y vista previa | Completa |
+| 4 | Personalización: colores, degradados, tipografías propias, manecillas, marcadores, fecha, hora digital y batería | Completa |
+| 5 | Guardado en el navegador (IndexedDB), biblioteca, exportación PNG/JSON e importación JSON | Completa |
+| 6 | Catálogo y tienda: publicación, precios, ficha de producto | Preparada. Cobro, descargas y administración requieren backend |
+
+## Requisitos
+
+- Node.js 18 o superior. El proyecto no tiene dependencias de npm para ejecutarse.
+- Un navegador moderno (Chrome, Edge, Firefox o Safari recientes), con IndexedDB y `CanvasRenderingContext2D.roundRect`.
+- Para las pruebas de navegador: Playwright con Chromium instalado.
+
+## Instalación y uso
+
+```bash
+cd WATCHFACE-STUDIO
+npm start
+```
+
+Abre http://localhost:8080 en el navegador. Para usar otro puerto:
+
+```bash
+PORT=3000 npm start
+```
+
+> Abrir `index.html` con doble clic (`file://`) no funciona: los módulos ES y los datos JSON necesitan un servidor HTTP. `npm start` usa el servidor incluido, sin dependencias.
+
+## Pruebas
+
+```bash
+npm test          # estructura, datos y lógica pura (Node, sin navegador)
+npm run test:e2e  # flujos completos en Chromium con Playwright
+```
+
+`npm run test:e2e` levanta un servidor temporal y ejecuta, en orden:
+
+- `01-inicio`: selección de reloj, validación de medidas y paso al diseñador.
+- `02-editor`: carga de plantillas, agregar y deshacer, arrastre, flechas, bloqueo, zoom, fondos, imágenes y tipografías (válidas e inválidas), diseño en móvil.
+- `03-biblioteca`: guardar, recargar, exportar JSON y PNG, duplicar, importar (válido e inválido), abrir, eliminar.
+- `04-tienda`: validación de publicaciones, publicar y retirar, catálogo con filtro, ficha de producto, editar y eliminar.
+
+## Estructura del proyecto
+
+```
+WATCHFACE-STUDIO/
+├── index.html                 Página principal: selección de reloj y configuración
+├── pages/
+│   ├── editor.html            Diseñador visual
+│   ├── mis-disenos.html       Biblioteca de diseños guardados
+│   ├── catalogo.html          Catálogo de esferas publicadas
+│   ├── producto.html          Ficha de producto
+│   └── tienda.html            Publicación y gestión de precios
+├── assets/
+│   ├── images/                Ilustraciones de cada tipo de reloj (SVG)
+│   ├── icons/                 Icono del sitio
+│   ├── backgrounds/           Fondos de la interfaz (reservado)
+│   └── fonts/                 Tipografías de la interfaz (reservado)
+├── css/
+│   ├── main.css               Tema oscuro y componentes base
+│   ├── editor.css             Diseño de tres columnas del diseñador
+│   ├── store.css              Biblioteca, catálogo, ficha y tienda
+│   └── responsive.css         Tabletas y teléfonos
+├── js/
+│   ├── app.js                 Página principal y utilidades compartidas
+│   ├── reloj.js               Forma de la pantalla, render completo y exportación PNG
+│   ├── elementos.js           Modelo de elementos: campos, medidas, selección y dibujo
+│   ├── editor.js              Controlador del diseñador (estado, historial, paneles)
+│   ├── imagenes.js            Validación y optimización de imágenes y tipografías
+│   ├── almacenamiento.js      IndexedDB, validación y formato JSON
+│   ├── mis-disenos.js         Biblioteca
+│   ├── ventas.js              Tienda: publicaciones locales
+│   └── catalogo.js            Catálogo y ficha de producto
+├── data/
+│   ├── tipos-reloj.json       Tipos de reloj, formas y resoluciones
+│   ├── plantillas.json        Plantillas iniciales (minimalista, clásico, digital)
+│   └── productos.json         Catálogo publicado por el estudio (vacío por ahora)
+├── tests/
+│   ├── estructura.test.mjs    Comprueba que existen los archivos de la arquitectura
+│   ├── unit.test.mjs          Pruebas de la lógica pura
+│   ├── e2e.mjs                Ejecutor de las pruebas de navegador
+│   └── e2e/                   Flujos completos con Playwright
+├── servidor.mjs               Servidor estático sin dependencias
+└── package.json
+```
+
+## Flujo de uso
+
+1. **Inicio**: se elige el tipo de reloj (circular, cuadrado, rectangular o clásico), la resolución y una plantilla.
+2. **Diseñador**: se agregan elementos, se arrastran, se personalizan y se previsualizan con la hora fija (10:10:30) o en vivo.
+3. **Guardar**: el diseño queda en IndexedDB de este navegador. Se puede exportar a PNG (2×) o a JSON.
+4. **Biblioteca**: abrir, duplicar, exportar, importar, publicar o eliminar.
+5. **Tienda**: se crea una publicación con título, descripción, precio, moneda y categoría. Puede quedar como borrador o publicada.
+6. **Catálogo**: muestra las publicaciones marcadas como publicadas, con filtro por categoría y ficha de producto.
+
+### Atajos del diseñador
+
+| Atajo | Acción |
+|-------|--------|
+| Flechas | Mover el elemento seleccionado 1 px |
+| Mayús + flechas | Mover 10 px |
+| Supr / Retroceso | Eliminar el elemento |
+| Ctrl/⌘ + Z | Deshacer |
+| Ctrl/⌘ + Y, o Ctrl/⌘ + Mayús + Z | Rehacer |
+| Ctrl/⌘ + D | Duplicar |
+| Ctrl/⌘ + S | Guardar |
+| Esc | Quitar la selección |
+
+## Formato de datos
+
+**Diseño (JSON exportado):**
+
+```json
+{
+  "formato": "watchface-studio",
+  "version": 1,
+  "nombre": "Mi esfera",
+  "tipo": "circular",
+  "forma": "circulo",
+  "ancho": 466,
+  "alto": 466,
+  "fondo": { "tipo": "degradado", "color": "#0d0f14", "color2": "#1d2230", "angulo": 90 },
+  "fuentes": [],
+  "elementos": [
+    { "id": "…", "tipo": "manecilla", "nombre": "Hora", "x": 233, "y": 233, "tipoManecilla": "hora", "largo": 112, "ancho": 10, "color": "#f5f6fa", "rot": 0, "escala": 1, "opacidad": 1, "visible": true, "bloqueado": false }
+  ],
+  "creadoEn": "2026-11-28T10:00:00.000Z",
+  "actualizadoEn": "2026-11-28T10:05:00.000Z"
+}
+```
+
+Tipos de elemento: `texto`, `hora_digital`, `fecha`, `bateria`, `marcadores`, `manecilla`, `imagen`.
+
+**Tipos de reloj (`data/tipos-reloj.json`):** `id`, `nombre`, `forma` (`circulo`, `cuadrado` o `rectangulo`), `descripcion`, `imagen`, `resoluciones` (lista de `{id, ancho, alto}`) y `predeterminada`.
+
+**Plantillas (`data/plantillas.json`):** las posiciones `x` e `y` van de 0 a 1 (fracción del tamaño). Los tamaños se dan en píxeles para `tamanoBase` (450 px) y se escalan al diseño.
+
+**Catálogo (`data/productos.json`):** lista de objetos con `id`, `titulo`, `descripcion`, `precio`, `moneda` (`USD`, `EUR` o `MXN`), `categoria` (id de tipo) e `imagen` (ruta relativa a la raíz). Está vacío porque aún no hay esferas publicadas por el estudio.
+
+## Almacenamiento y límites
+
+- Diseños y publicaciones se guardan en IndexedDB del navegador (base `watchface-studio`). Son locales a cada navegador y equipo; para moverlos, exporta el JSON.
+- Imágenes: PNG, JPG o WEBP de hasta 8 MB. Se reducen a 1024 px en el lado mayor y se guardan dentro del diseño.
+- Tipografías propias: TTF, OTF, WOFF o WOFF2 de hasta 2 MB; hasta 10 por diseño.
+- Un diseño admite hasta 300 elementos y medidas de 100 a 1000 px.
+- Importar JSON valida cada campo: medidas, forma, tipos de elemento, colores, opciones y orígenes de imagen y tipografía. Los valores fuera de rango se ajustan; los tipos desconocidos se rechazan.
+
+## Decisión sobre el tipo de producto
+
+Se adoptó la recomendación de desarrollar **ambas modalidades**:
+
+- **Ahora:** esferas visuales. Se exportan como PNG de alta resolución y como JSON del diseño, que sirve de base para generar el formato de cada plataforma.
+- **Después:** esferas instalables. Cada fabricante tiene su propio formato y SDK (Wear OS, Garmin Connect IQ, Huawei, Samsung), y un archivo de esfera no sirve en otra marca. Apple Watch no permite instalar esferas de terceros desde un archivo: sus complicaciones solo se ofrecen dentro de apps nativas. Por eso cada plataforma necesitará su propio generador.
+
+Si prefieres otra combinación de marcas o de tipo de producto, el módulo de exportación es el punto de cambio.
+
+## Pendiente: requiere backend
+
+La tienda está preparada, pero estas funciones necesitan un servidor con base de datos y pasarela de pago. Ninguna clave ni dato de pago debe incluirse en el HTML ni en el JavaScript del navegador.
+
+- Cobro de compras (pasarela de pago, con claves solo en el servidor).
+- Descargas digitales protegidas tras la compra.
+- Historial de compras, comisiones y perfil de vendedor.
+- Panel administrativo y publicación pública del catálogo (hoy el catálogo es local a cada navegador).
+
+## Limitaciones conocidas
+
+- La batería del diseño muestra el nivel configurado, no el del reloj real.
+- La hora "en vivo" de la vista previa usa la hora del equipo que visualiza.
+- Las medidas son píxeles del diseño; no hay perfiles de dispositivos concretos.
+- Las tipografías propias se guardan dentro del diseño; un JSON grande puede tardar más en abrirse.

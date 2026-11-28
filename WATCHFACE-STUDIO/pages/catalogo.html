@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Galería de esferas digitales publicadas.">
+  <title>Catálogo | WatchFace Studio</title>
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/store.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <header class="main-header">
+    <a class="logo" href="../index.html">WATCHFACE STUDIO</a>
+    <nav class="main-nav" aria-label="Principal">
+      <a href="../index.html">Inicio</a>
+      <a href="editor.html">Diseñador</a>
+      <a href="mis-disenos.html">Mis diseños</a>
+      <a href="catalogo.html" aria-current="page">Catálogo</a>
+      <a href="tienda.html">Tienda</a>
+    </nav>
+  </header>
+
+  <main class="bloque-pagina">
+    <section class="cabecera-pagina">
+      <div>
+        <span class="paso">Módulo 05</span>
+        <h1>Catálogo</h1>
+        <p class="texto-suave">Esferas publicadas. Las publicaciones locales se muestran en este navegador.</p>
+      </div>
+      <a class="btn btn-primario" href="tienda.html">Publicar un diseño</a>
+    </section>
+
+    <div class="barra-filtro">
+      <label for="filtro-categoria">Categoría</label>
+      <select id="filtro-categoria"></select>
+      <span id="catalogo-estado" class="estado" aria-live="polite"></span>
+    </div>
+
+    <div id="catalogo-grid" class="rejilla-catalogo"></div>
+  </main>
+
+  <footer class="pie">
+    <p>WATCHFACE STUDIO © 2026</p>
+  </footer>
+
+  <script type="module" src="../js/catalogo.js"></script>
+</body>
+</html>

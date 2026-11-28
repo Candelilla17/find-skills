@@ -159,7 +159,7 @@ function defectos(tipo, { ancho, alto }, datos = {}) {
     case 'marcadores':
       return { ...base, estilo: 'puntos', cantidad: 12, radio: Math.round(lado * 0.41), tamano: 6, fuente: 'Arial', color: '#e8eaf0' };
     case 'manecilla': {
-      const tipoManecilla = datos.tipoManecilla ?? 'hora';
+      const tipoManecilla = ['hora', 'minuto', 'segundo'].includes(datos.tipoManecilla) ? datos.tipoManecilla : 'hora';
       const largo = { hora: 0.24, minuto: 0.34, segundo: 0.38 }[tipoManecilla] ?? 0.24;
       const grosor = { hora: 10, minuto: 7, segundo: 2 }[tipoManecilla] ?? 10;
       return {

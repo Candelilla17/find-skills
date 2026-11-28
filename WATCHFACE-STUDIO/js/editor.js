@@ -735,4 +735,4 @@ async function exportarPng() {
   }
 }
 
-iniciar();
+if (typeof document !== 'undefined') iniciar();

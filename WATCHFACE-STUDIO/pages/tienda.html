@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Publica tus esferas digitales, define precios y gestiona el catálogo.">
+  <title>Tienda | WatchFace Studio</title>
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/store.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <header class="main-header">
+    <a class="logo" href="../index.html">WATCHFACE STUDIO</a>
+    <nav class="main-nav" aria-label="Principal">
+      <a href="../index.html">Inicio</a>
+      <a href="editor.html">Diseñador</a>
+      <a href="mis-disenos.html">Mis diseños</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="tienda.html" aria-current="page">Tienda</a>
+    </nav>
+  </header>
+
+  <main class="bloque-pagina">
+    <section class="cabecera-pagina">
+      <div>
+        <span class="paso">Módulo 05</span>
+        <h1>Tienda</h1>
+        <p class="texto-suave">Publica tus diseños, define el precio y decide cuáles aparecen en el catálogo.</p>
+      </div>
+      <a class="btn" href="catalogo.html">Ver catálogo</a>
+    </section>
+
+    <section class="tarjeta-seccion" aria-labelledby="titulo-estado-tienda">
+      <h2 id="titulo-estado-tienda">Estado de la tienda</h2>
+      <ul class="lista-estado">
+        <li><span class="chip chip-ok">Disponible</span>Publicación, precios y catálogo. Se guardan en este navegador.</li>
+        <li><span class="chip chip-pendiente">Pendiente</span>Cobro de compras. Requiere un backend seguro con pasarela de pago; ninguna clave de pago se incluye en el navegador.</li>
+        <li><span class="chip chip-pendiente">Pendiente</span>Descargas digitales protegidas tras la compra.</li>
+        <li><span class="chip chip-pendiente">Pendiente</span>Historial de compras, comisiones, perfil de vendedor y panel administrativo.</li>
+      </ul>
+    </section>
+
+    <div class="rejilla-tienda">
+
+      <section class="tarjeta-seccion" aria-labelledby="titulo-formulario">
+        <h2 id="titulo-formulario">Publicar un diseño</h2>
+
+        <form id="form-publicacion" class="formulario-publicacion" novalidate>
+          <label>
+            Diseño guardado
+            <select id="pub-diseno"></select>
+          </label>
+          <p id="pub-sin-disenos" class="ayuda" hidden>
+            No tienes diseños guardados. <a href="editor.html">Crea uno</a> y guárdalo antes de publicarlo.
+          </p>
+
+          <label>
+            Título
+            <input type="text" id="pub-titulo" maxlength="80" placeholder="Por ejemplo: Esfera minimalista azul">
+          </label>
+
+          <label>
+            Descripción
+            <textarea id="pub-descripcion" maxlength="1000" placeholder="Qué incluye la esfera, colores, complicaciones…"></textarea>
+          </label>
+
+          <div class="fila-2">
+            <label>
+              Precio
+              <input type="number" id="pub-precio" min="0" max="100000" step="0.01" value="0">
+            </label>
+            <label>
+              Moneda
+              <select id="pub-moneda">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="MXN">MXN</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Categoría
+            <select id="pub-categoria"></select>
+          </label>
+
+          <label>
+            Situación
+            <select id="pub-situacion">
+              <option value="borrador">Borrador (oculto en el catálogo)</option>
+              <option value="publicado">Publicado (visible en el catálogo)</option>
+            </select>
+          </label>
+
+          <p id="pub-error" class="error" role="alert" hidden></p>
+
+          <div class="acciones">
+            <button type="button" id="pub-cancelar" class="btn" hidden>Cancelar edición</button>
+            <button type="submit" id="pub-guardar" class="btn btn-primario">Guardar publicación</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="tarjeta-seccion" aria-labelledby="titulo-publicaciones">
+        <h2 id="titulo-publicaciones">Tus publicaciones</h2>
+        <p id="pub-resumen" class="estado" aria-live="polite"></p>
+        <ul id="lista-publicaciones" class="lista-publicaciones"></ul>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>WATCHFACE STUDIO © 2026</p>
+  </footer>
+
+  <script type="module" src="../js/ventas.js"></script>
+</body>
+</html>
