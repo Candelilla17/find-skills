@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Diseñador visual de esferas digitales para relojes inteligentes.">
+  <title>Diseñador | WatchFace Studio</title>
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/editor.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="pagina-editor">
+
+  <header class="main-header">
+    <a class="logo" href="../index.html">WATCHFACE STUDIO</a>
+    <nav class="main-nav" aria-label="Principal">
+      <a href="../index.html">Inicio</a>
+      <a href="editor.html" aria-current="page">Diseñador</a>
+      <a href="mis-disenos.html">Mis diseños</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="tienda.html">Tienda</a>
+    </nav>
+  </header>
+
+  <main class="editor">
+
+    <!-- HERRAMIENTAS: elementos y archivos -->
+    <aside class="panel panel-izquierdo" aria-label="Herramientas">
+      <h2 class="titulo-panel">Elementos</h2>
+      <div class="rejilla-herramientas">
+        <button type="button" class="btn" data-agregar="texto">Texto</button>
+        <button type="button" class="btn" data-agregar="hora_digital">Hora digital</button>
+        <button type="button" class="btn" data-agregar="fecha">Fecha</button>
+        <button type="button" class="btn" data-agregar="bateria">Batería</button>
+        <button type="button" class="btn" data-agregar="marcadores">Marcadores</button>
+        <button type="button" class="btn" data-agregar="manecilla" data-manecilla="hora">Manecilla horas</button>
+        <button type="button" class="btn" data-agregar="manecilla" data-manecilla="minuto">Manecilla minutos</button>
+        <button type="button" class="btn" data-agregar="manecilla" data-manecilla="segundo">Manecilla segundos</button>
+      </div>
+
+      <h2 class="titulo-panel">Archivos</h2>
+      <label class="btn boton-archivo" for="entrada-imagen">Subir imagen</label>
+      <input type="file" id="entrada-imagen" accept="image/png,image/jpeg,image/webp" hidden>
+      <label class="btn boton-archivo" for="entrada-fuente">Subir tipografía</label>
+      <input type="file" id="entrada-fuente" accept=".ttf,.otf,.woff,.woff2" hidden>
+      <p class="ayuda">PNG, JPG o WEBP de hasta 8 MB (se reducen a 1024 px). Tipografías TTF, OTF, WOFF o WOFF2 de hasta 2 MB.</p>
+    </aside>
+
+    <!-- ÁREA CENTRAL: lienzo y vista previa -->
+    <section class="area-diseno" aria-label="Área de diseño">
+      <div class="barra-herramientas" role="toolbar" aria-label="Edición y vista">
+        <button type="button" id="deshacer" class="btn btn-pequeno" disabled>Deshacer</button>
+        <button type="button" id="rehacer" class="btn btn-pequeno" disabled>Rehacer</button>
+        <span class="separador" aria-hidden="true"></span>
+        <button type="button" id="zoom-menos" class="btn btn-pequeno" aria-label="Alejar">−</button>
+        <span id="zoom-etiqueta" class="zoom-etiqueta" aria-live="polite">100 %</span>
+        <button type="button" id="zoom-mas" class="btn btn-pequeno" aria-label="Acercar">+</button>
+        <button type="button" id="zoom-ajustar" class="btn btn-pequeno">Ajustar</button>
+        <span class="separador" aria-hidden="true"></span>
+        <label class="en-linea">
+          Vista previa
+          <select id="vista">
+            <option value="fija">Hora fija 10:10:30</option>
+            <option value="en-vivo">Hora en vivo</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="escenario" class="escenario">
+        <canvas id="lienzo" class="lienzo" role="img" aria-label="Vista previa de la esfera"></canvas>
+      </div>
+
+      <p id="estado-editor" class="barra-estado" aria-live="polite"></p>
+    </section>
+
+    <!-- PROPIEDADES: proyecto, fondo, capas y elemento seleccionado -->
+    <aside class="panel panel-derecho" aria-label="Propiedades">
+      <section class="bloque-panel">
+        <h2 class="titulo-panel">Proyecto</h2>
+        <label>
+          Nombre
+          <input type="text" id="nombre-diseno" maxlength="80">
+        </label>
+        <p id="resumen-diseno" class="ayuda"></p>
+        <div class="fila-botones">
+          <button type="button" id="btn-guardar" class="btn btn-primario">Guardar</button>
+          <button type="button" id="btn-exportar-json" class="btn">Exportar JSON</button>
+        </div>
+        <div class="fila-botones">
+          <button type="button" id="btn-exportar-png" class="btn">Exportar PNG</button>
+        </div>
+        <label class="en-linea">
+          <input type="checkbox" id="recortar" checked>
+          Recortar la imagen a la forma de la pantalla
+        </label>
+      </section>
+
+      <section class="bloque-panel">
+        <h2 class="titulo-panel">Fondo</h2>
+        <label>
+          Tipo
+          <select id="fondo-tipo" data-clave="tipo">
+            <option value="color">Color sólido</option>
+            <option value="degradado">Degradado</option>
+          </select>
+        </label>
+        <label>
+          Color
+          <input type="color" id="fondo-color" data-clave="color">
+        </label>
+        <label data-solo-degradado>
+          Color final
+          <input type="color" id="fondo-color2" data-clave="color2">
+        </label>
+        <label data-solo-degradado>
+          Ángulo (°)
+          <input type="range" id="fondo-angulo" min="0" max="360" step="1" data-clave="angulo">
+        </label>
+      </section>
+
+      <section class="bloque-panel">
+        <h2 class="titulo-panel">Capas</h2>
+        <ul id="lista-capas" class="lista-capas" aria-label="Capas de la esfera"></ul>
+      </section>
+
+      <section class="bloque-panel">
+        <h2 class="titulo-panel" id="titulo-propiedades">Propiedades</h2>
+        <p id="sin-seleccion" class="ayuda">Selecciona un elemento en el lienzo o en la lista de capas. Con las flechas del teclado lo mueves 1 px (Mayús: 10 px).</p>
+        <div id="propiedades" class="propiedades"></div>
+        <div id="acciones-elemento" class="fila-botones" hidden>
+          <button type="button" id="btn-duplicar" class="btn">Duplicar</button>
+          <button type="button" id="btn-eliminar" class="btn btn-peligro">Eliminar</button>
+        </div>
+      </section>
+    </aside>
+
+  </main>
+
+  <script type="module" src="../js/editor.js"></script>
+</body>
+</html>

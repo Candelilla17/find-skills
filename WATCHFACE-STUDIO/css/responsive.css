@@ -6,6 +6,19 @@
   }
 }
 
+@media (max-width: 1100px) {
+  .editor {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .panel-derecho {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--borde);
+    max-height: 48vh;
+  }
+}
+
 @media (max-width: 720px) {
   .main-header {
     flex-wrap: wrap;
@@ -41,10 +54,54 @@
   .panel-formulario {
     padding: 1rem;
   }
+
+  /* Diseñador apilado: lienzo primero, luego herramientas y propiedades. */
+  .pagina-editor {
+    height: auto;
+    overflow: visible;
+  }
+
+  .editor {
+    grid-template-columns: 1fr;
+  }
+
+  .area-diseno {
+    order: -1;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  .panel-izquierdo {
+    border-right: 0;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .panel-derecho {
+    max-height: none;
+  }
+
+  .escenario {
+    min-height: 62vh;
+    padding: 16px;
+  }
+
+  .rejilla-herramientas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .barra-herramientas {
+    padding: 8px 10px;
+  }
 }
 
 @media (max-width: 420px) {
   .grid-relojes {
+    grid-template-columns: 1fr;
+  }
+
+  .rejilla-herramientas {
     grid-template-columns: 1fr;
   }
 }

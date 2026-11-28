@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Biblioteca de esferas guardadas en este navegador.">
+  <title>Mis diseños | WatchFace Studio</title>
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/store.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <header class="main-header">
+    <a class="logo" href="../index.html">WATCHFACE STUDIO</a>
+    <nav class="main-nav" aria-label="Principal">
+      <a href="../index.html">Inicio</a>
+      <a href="editor.html">Diseñador</a>
+      <a href="mis-disenos.html" aria-current="page">Mis diseños</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="tienda.html">Tienda</a>
+    </nav>
+  </header>
+
+  <main class="bloque-pagina">
+    <section class="cabecera-pagina">
+      <div>
+        <span class="paso">Módulo 04</span>
+        <h1>Biblioteca de diseños</h1>
+        <p class="texto-suave">Los proyectos se guardan en este navegador. Exporta un JSON para llevarlo a otro equipo.</p>
+      </div>
+      <div class="acciones-cabecera">
+        <a class="btn btn-primario" href="../index.html#seleccion-reloj">Crear esfera</a>
+        <label class="btn" for="entrada-json">Importar JSON</label>
+        <input type="file" id="entrada-json" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <p id="estado-biblioteca" class="estado" aria-live="polite"></p>
+    <div id="lista-disenos" class="rejilla-disenos"></div>
+  </main>
+
+  <footer class="pie">
+    <p>WATCHFACE STUDIO © 2026</p>
+  </footer>
+
+  <script type="module" src="../js/mis-disenos.js"></script>
+</body>
+</html>
