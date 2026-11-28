@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Chatear en la sala general con mensajes normales",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": ["nickname onboarding", "room join", "normal message send", "realtime delivery", "persistence after reload"],
+    "description": "Verifies two people can join the same room, exchange a normal message live, and still see it after a reload.",
+    "steps": [
+      "Actor A opens the app, enters the nickname 'Ana' and presses 'Entrar al chat'",
+      "Actor B opens a second browser context, enters the nickname 'Beto' and presses 'Entrar al chat'",
+      "Both actors press 'Entrar' with the room name 'general'",
+      "Actor A types 'Hola a todos' in the message box and presses 'Enviar'",
+      "Actor B refreshes the page and enters the room 'general' again"
+    ],
+    "expected": "Actor B sees 'Hola a todos' from 'Ana' live and still sees it after the refresh; the bubble for Actor A shows 'Tú'."
+  },
+  {
+    "name": "Un mensaje cifrado solo se abre con su contraseña",
+    "viewport": "desktop",
+    "covers": ["encrypted message option", "password-protected reveal", "wrong password guardrail", "server-side ciphertext"],
+    "description": "Verifies an encrypted message shows as locked to others, rejects a wrong password, and opens with the right one.",
+    "setup": [
+      "Create the nickname 'Carla' and the nickname 'Dani' in two browser contexts; both enter the room 'general'"
+    ],
+    "steps": [
+      "Carla presses the '🔓 Normal' button so it changes to '🔒 Cifrado'",
+      "Carla types 'secreto123' in 'Contraseña de este mensaje' and types 'Dato privado' in the message box, then presses 'Enviar'",
+      "Dani sees the locked message and types 'nope-nope' in the password field, then presses 'Abrir'",
+      "Dani types 'secreto123' in the password field and presses 'Abrir'"
+    ],
+    "expected": "Dani never sees 'Dato privado' before entering the password; the wrong password shows 'Contraseña incorrecta. Prueba otra vez.'; the right password reveals 'Dato privado' with the note 'Solo visible en tu pantalla'. Carla sees her own message as 'Dato privado' without entering a password."
+  },
+  {
+    "name": "Validaciones de apodo y mensaje",
+    "viewport": "mobile",
+    "covers": ["nickname length validation", "empty message guardrail", "encrypted password length guardrail"],
+    "description": "Verifies the app blocks a one-letter nickname, a blank message and a too-short encryption password.",
+    "steps": [
+      "Enter the nickname 'A' and press 'Entrar al chat'",
+      "Enter the nickname 'Lu' and press 'Entrar al chat'",
+      "Enter the room 'general' and press 'Entrar'",
+      "Check that 'Enviar' is disabled while the message box is empty",
+      "Press '🔓 Normal' to change it to '🔒 Cifrado', type 'abc' in the password field, type 'hola' in the message box and press 'Enviar'"
+    ],
+    "expected": "The one-letter nickname shows 'Tu apodo debe tener entre 2 y 20 caracteres'; 'Enviar' stays disabled while empty; the three-character password shows 'La contraseña del mensaje necesita al menos 4 caracteres' and nothing is sent."
+  }
+]

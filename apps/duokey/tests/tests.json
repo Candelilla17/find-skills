@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Cifrado de doble clave entre dos usuarios",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": ["user registration", "dual-key encrypted messaging", "realtime delivery", "persistence after reload"],
+    "description": "Verifies two users sharing a passphrase exchange a message that is delivered live and stays readable after reload.",
+    "steps": [
+      "Actor A opens the app and creates the identity 'ana-01' with display name 'Ana'",
+      "Actor B opens a second browser context and creates the identity 'bob-02' with display name 'Bob'",
+      "Actor B opens a chat with 'ana-01' using the passphrase 'frase-secreta-1'",
+      "Actor A opens a chat with 'bob-02' using the passphrase 'frase-secreta-1' and sends 'Hola Bob'",
+      "Actor B refreshes the page and reopens the chat with 'ana-01' using the passphrase 'frase-secreta-1'"
+    ],
+    "expected": "Actor B sees 'Hola Bob' in plain text live, and still sees it after the refresh and reopen."
+  },
+  {
+    "name": "La segunda clave es obligatoria para leer",
+    "viewport": "desktop",
+    "covers": ["second-key passphrase requirement", "decryption failure state"],
+    "description": "Verifies a message cannot be read when the recipient opens the chat with a different passphrase.",
+    "setup": [
+      "Create the identity 'cara-03' with display name 'Cara' and the identity 'dan-04' with display name 'Dan'",
+      "Dan opens a chat with 'cara-03' using the passphrase 'frase-correcta-9' and sends 'Secreto'"
+    ],
+    "steps": [
+      "Cara opens a chat with 'dan-04' using the passphrase 'frase-incorrecta'"
+    ],
+    "expected": "The text 'Secreto' is not shown; the message appears as a locked item saying it could not be decrypted."
+  },
+  {
+    "name": "Usuarios inválidos y duplicados rechazados",
+    "viewport": "mobile",
+    "covers": ["username validation", "duplicate username guardrail", "forget-device action"],
+    "description": "Verifies invalid usernames are blocked and an existing username cannot be registered again.",
+    "setup": [
+      "Create the identity 'eva-05' with display name 'Eva'",
+      "Press 'Olvidar este dispositivo' so the onboarding form is shown"
+    ],
+    "steps": [
+      "Enter the username 'EVA_05' with display name 'Eva' and submit",
+      "Enter the username 'eva-05' with display name 'Otra' and submit"
+    ],
+    "expected": "The first attempt shows a validation message and creates nothing; the second shows an error that the user already exists and no new identity is stored."
+  },
+  {
+    "name": "Crear sala y unirse por código para videollamada",
+    "viewport": "desktop",
+    "covers": ["video room creation", "room code join", "webrtc peer connection", "participant count", "leave call"],
+    "description": "Verifies two participants can join the same room by code, see each other's video tile, and leave the call.",
+    "setup": [
+      "Create the identity 'fia-06' with display name 'Fia' and the identity 'gus-07' with display name 'Gus'"
+    ],
+    "steps": [
+      "Actor A opens the Videollamada tab and presses 'Crear sala nueva'; reads the room code",
+      "Actor B opens the Videollamada tab, types the room code and presses 'Unirse'",
+      "Both actors wait until the room shows 2 participantes",
+      "Actor B presses 'Salir'"
+    ],
+    "expected": "Both actors see two video tiles (one labelled '(tú)') with the room showing 2 participantes; after Actor B leaves, Actor A sees 1 participante."
+  }
+]
