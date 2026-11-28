@@ -1,6 +1,8 @@
 // Tienda: prepara las publicaciones (título, descripción, precio, moneda, categoría y situación).
 // Las ventas reales necesitan un backend seguro con pasarela de pago; aquí solo se gestiona el catálogo local.
 import { cargarDatos, escapar, formatearPrecio, mostrarAviso } from './app.js';
+import { paqueteParaTienda } from './paquete.js';
+import { descargarArchivo, nombreArchivo } from './almacenamiento.js';
 import { idUnico } from './elementos.js';
 import { generarPresentacion } from './reloj.js';
 import {
@@ -27,6 +29,7 @@ export function validarPublicacion(datos) {
 
 const ui = {};
 let tipos = [];
+let marcas = [];
 let editandoId = null;
 const urlsImagenes = [];
 
@@ -170,6 +173,7 @@ async function renderizarPublicaciones() {
           </p>
           <div class="acciones-tarjeta">
             ${publicada ? `<a class="btn btn-pequeno" href="producto.html?id=${encodeURIComponent(p.id)}&origen=local">Ver ficha</a>` : ''}
+            ${p.diseno ? `<button type="button" class="btn btn-pequeno" data-accion="paquete" data-id="${id}">Paquete para tienda</button>` : ''}
             <button type="button" class="btn btn-pequeno" data-accion="editar" data-id="${id}">Editar</button>
             <button type="button" class="btn btn-pequeno" data-accion="situacion" data-id="${id}">${publicada ? 'Pasar a borrador' : 'Publicar'}</button>
             <button type="button" class="btn btn-pequeno btn-peligro" data-accion="eliminar" data-id="${id}">Eliminar</button>
@@ -189,6 +193,20 @@ async function alPulsarLista(evento) {
 
     if (accion === 'editar') {
       cargarEnFormulario(publicacion);
+    } else if (accion === 'paquete') {
+      if (!publicacion.diseno) throw new Error('Esta publicación no guardó su diseño. Vuelve a publicarla para descargar el paquete.');
+      const paquete = await paqueteParaTienda({
+        diseno: publicacion.diseno,
+        presentacion: publicacion.imagen,
+        titulo: publicacion.titulo,
+        descripcion: publicacion.descripcion,
+        precio: publicacion.precio,
+        moneda: publicacion.moneda,
+        categoria: nombreCategoria(publicacion.categoria),
+        marcas,
+      });
+      descargarArchivo(paquete, `${nombreArchivo(publicacion.titulo)}-tienda.zip`);
+      mostrarAviso('Paquete para otra tienda descargado.');
     } else if (accion === 'situacion') {
       const nueva = publicacion.estado === 'publicado' ? 'borrador' : 'publicado';
       await guardarPublicacion({ ...publicacion, estado: nueva });

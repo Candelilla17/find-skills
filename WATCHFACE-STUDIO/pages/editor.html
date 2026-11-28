@@ -149,6 +149,10 @@
           <button type="button" id="btn-exportar-png" class="btn">Exportar PNG</button>
           <button type="button" id="btn-exportar-presentacion" class="btn">Presentación</button>
         </div>
+        <div class="fila-botones">
+          <button type="button" id="btn-enviar" class="btn" title="Código de transferencia o hoja para compartir">Enviar a dispositivo cercano</button>
+          <button type="button" id="btn-paquete" class="btn" title="ZIP con diseño, imagen, ficha y lista de verificación">Paquete para otra tienda</button>
+        </div>
         <label class="en-linea">
           <input type="checkbox" id="recortar" checked>
           Recortar el PNG a la forma de la pantalla
@@ -235,6 +239,23 @@
       <div class="acciones">
         <button type="submit" class="btn btn-primario">Entendido</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-envio" class="ayuda-dialogo" aria-labelledby="titulo-envio">
+    <form method="dialog">
+      <h2 id="titulo-envio">Enviar a un dispositivo cercano</h2>
+      <p id="mensaje-envio" class="ayuda">Preparando el código…</p>
+      <label>
+        Código de transferencia
+        <textarea id="codigo-envio" rows="5" readonly></textarea>
+      </label>
+      <div class="acciones">
+        <button type="button" id="btn-copiar-codigo" class="btn">Copiar código</button>
+        <button type="button" id="btn-compartir-archivo" class="btn" hidden>Compartir archivo</button>
+        <button type="submit" class="btn btn-primario">Listo</button>
+      </div>
+      <p class="ayuda">El código contiene el diseño completo: compártelo solo con quien quieras. Un reloj no recibe el código directamente; se importa en un teléfono o computadora con WatchFace Studio.</p>
     </form>
   </dialog>
 

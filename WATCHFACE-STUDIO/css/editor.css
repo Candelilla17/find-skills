@@ -367,3 +367,14 @@
 .chip-no_aplica { background: rgba(148, 163, 184, 0.15); color: var(--texto-suave); }
 
 .chip-desconocido { background: rgba(148, 163, 184, 0.15); color: var(--texto-suave); }
+
+/* ---------- Diálogo de envío ---------- */
+.ayuda-dialogo .acciones { margin-top: 1rem; }
+
+.ayuda-dialogo label { margin-top: 0.5rem; }
+
+.ayuda-dialogo textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  word-break: break-all;
+}

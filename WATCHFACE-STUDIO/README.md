@@ -151,6 +151,23 @@ Desde el editor, en la sección "Otros modelos", eliges cualquier modelo del cat
 
 **Tienda:** cada publicación guarda una copia del diseño. Un diseño **gratuito** se puede descargar (JSON o imagen) y agregar a tu biblioteca. Los de **pago** muestran Comprar deshabilitado: el cobro requiere el backend, que aún no existe.
 
+## Enviar y descargar para otra tienda
+
+Hay tres caminos, y ninguno usa un servidor:
+
+| Opción | Dónde | Qué recibe la otra persona |
+|--------|-------|----------------------------|
+| **Enviar a dispositivo cercano** | Editor → Proyecto | Un código de transferencia (texto corto y comprimido) para copiar y pegar en otro teléfono o computadora, en "Mis diseños → Recibir un diseño". Si el navegador lo permite, también la hoja para compartir del sistema (AirDrop, Quick Share y similares) con el archivo JSON. |
+| **Paquete para otra tienda** | Editor, Mis diseños y Tienda | Un ZIP con `diseno.json`, `vista-previa.png`, `ficha.json` (título, descripción, precio, compatibilidad), `lista-de-verificacion.txt` y `LEEME.txt`. |
+| **Recibir un diseño** | Mis diseños | Importa el código de transferencia en tu biblioteca. |
+
+Notas importantes:
+
+- Un **reloj no recibe** el código ni el archivo directamente. Se importan en un teléfono o computadora con WatchFace Studio.
+- El código contiene el diseño completo. Compártelo solo con quien quieras.
+- El paquete **no es un archivo instalable**. Cada tienda exige su propio formato; la lista de verificación del paquete indica los pasos.
+- No hay códigos QR en esta versión: la librería necesaria no se pudo verificar en el entorno de desarrollo. El código de texto cumple la misma función.
+
 ## Flujo de uso
 
 1. **Inicio**: se elige el tipo de reloj (circular, cuadrado, rectangular o clásico), la resolución y una plantilla.

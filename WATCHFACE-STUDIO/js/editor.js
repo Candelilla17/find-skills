@@ -2,6 +2,8 @@
 // historial (deshacer/rehacer), guardado y exportación.
 import { cargarDatos, escapar, etiquetaInstalable, etiquetaMarcaModelo, mostrarAviso } from './app.js';
 import { consultarClima, obtenerUbicacion } from './datos.js';
+import { paqueteParaTienda } from './paquete.js';
+import { archivoDeDiseno, codificarDiseno, compartirArchivo, puedeCompartirArchivo } from './transferencia.js';
 import { obtenerHora, renderizarDiseno, generarPng, generarPresentacion } from './reloj.js';
 import {
   FUENTES_BASE, ETIQUETAS_TIPO, alCargarRecurso, camposDe, clonarElemento,
@@ -204,6 +206,13 @@ function enlazarReferencias() {
     paleta: id('#paleta'),
     btnPaleta: id('#btn-paleta'),
     btnVariantes: id('#btn-variantes'),
+    btnEnviar: id('#btn-enviar'),
+    btnPaquete: id('#btn-paquete'),
+    dialogoEnvio: id('#dialogo-envio'),
+    codigoEnvio: id('#codigo-envio'),
+    btnCopiarCodigo: id('#btn-copiar-codigo'),
+    btnCompartirArchivo: id('#btn-compartir-archivo'),
+    mensajeEnvio: id('#mensaje-envio'),
     btnAdaptar: id('#btn-adaptar'),
   });
 }
@@ -228,6 +237,10 @@ function enlazarEventos() {
   ui.btnAyuda.addEventListener('click', abrirAyuda);
   ui.btnAdaptar.addEventListener('click', adaptarAOtroModelo);
   ui.btnVariantes.addEventListener('click', crearVariantesMarca);
+  ui.btnEnviar.addEventListener('click', abrirEnvio);
+  ui.btnPaquete.addEventListener('click', descargarPaqueteTienda);
+  ui.btnCopiarCodigo.addEventListener('click', copiarCodigo);
+  ui.btnCompartirArchivo.addEventListener('click', compartirDiseno);
   ui.btnPaleta.addEventListener('click', aplicarPaletaSeleccionada);
   ui.camposContextuales.addEventListener('click', alPulsarAccionWidget);
 
@@ -945,6 +958,70 @@ async function crearVariantesMarca() {
     mostrarAviso(`No se pudieron crear las variantes: ${error.message}`, 'error');
   } finally {
     ui.btnVariantes.disabled = false;
+  }
+}
+
+/** Abre el diálogo de envío: código de transferencia y, si el navegador lo permite, hoja para compartir. */
+async function abrirEnvio() {
+  ui.mensajeEnvio.textContent = 'Preparando el código…';
+  ui.codigoEnvio.value = '';
+  ui.btnCompartirArchivo.hidden = true;
+  if (typeof ui.dialogoEnvio.showModal === 'function') ui.dialogoEnvio.showModal();
+  try {
+    ui.codigoEnvio.value = await codificarDiseno(estado.diseno);
+    ui.mensajeEnvio.textContent = 'Copia el código y pégalo en el otro dispositivo (Mis diseños → Recibir un diseño). También puedes compartir el archivo si tu navegador lo permite.';
+  } catch (error) {
+    ui.mensajeEnvio.textContent = error.message;
+  }
+  ui.btnCompartirArchivo.hidden = !puedeCompartirArchivo(archivoDeDiseno(estado.diseno));
+}
+
+async function copiarCodigo() {
+  const texto = ui.codigoEnvio.value;
+  if (!texto) return;
+  try {
+    await navigator.clipboard.writeText(texto);
+    mostrarAviso('Código copiado.');
+  } catch {
+    ui.codigoEnvio.select();
+    mostrarAviso('Selecciona el código y cópialo manualmente.', 'error');
+  }
+}
+
+async function compartirDiseno() {
+  try {
+    const compartido = await compartirArchivo(archivoDeDiseno(estado.diseno), estado.diseno.nombre);
+    if (compartido) mostrarAviso('Archivo enviado a la hoja de compartir.');
+  } catch (error) {
+    mostrarAviso(`No se pudo compartir: ${error.message}`, 'error');
+  }
+}
+
+/** Descarga un ZIP con el diseño, la imagen de presentación, la ficha y la lista de verificación para otra tienda. */
+async function descargarPaqueteTienda() {
+  ui.btnPaquete.disabled = true;
+  try {
+    const tipo = estado.tipos.find((t) => t.id === estado.diseno.tipo);
+    const { ancho, alto } = estado.diseno;
+    const presentacion = await generarPresentacion(estado.diseno, {
+      tamano: 1200,
+      hora: horaVista(),
+      subtitulo: `${tipo?.nombre ?? 'Personalizado'} · ${ancho} × ${alto} px`,
+    });
+    const paquete = await paqueteParaTienda({
+      diseno: estado.diseno,
+      presentacion,
+      titulo: estado.diseno.nombre,
+      descripcion: `Esfera ${tipo?.nombre?.toLowerCase() ?? 'personalizada'} de ${ancho} × ${alto} px, creada en WatchFace Studio.`,
+      categoria: tipo?.nombre ?? '',
+      marcas: estado.marcas,
+    });
+    descargarArchivo(paquete, `${nombreArchivo(estado.diseno.nombre)}-tienda.zip`);
+    mostrarAviso('Paquete para otra tienda descargado.');
+  } catch (error) {
+    mostrarAviso(`No se pudo crear el paquete: ${error.message}`, 'error');
+  } finally {
+    ui.btnPaquete.disabled = false;
   }
 }
 

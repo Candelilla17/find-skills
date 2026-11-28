@@ -1,6 +1,8 @@
 // Biblioteca de diseños guardados: abrir, duplicar, exportar (JSON/PNG), importar, publicar y eliminar.
 import { cargarDatos, escapar, mostrarAviso } from './app.js';
-import { generarPng } from './reloj.js';
+import { generarPng, generarPresentacion } from './reloj.js';
+import { paqueteParaTienda } from './paquete.js';
+import { decodificarDiseno } from './transferencia.js';
 import {
   descargarArchivo, duplicarDiseno, eliminarDiseno, exportarDisenoComoJson, guardarDiseno,
   importarDisenoDesdeTexto, listarDisenos, nombreArchivo, obtenerDiseno,
@@ -9,6 +11,7 @@ import {
 const MAX_BYTES_JSON = 5 * 1024 * 1024;
 const urlsMiniaturas = [];
 let tipos = [];
+let marcas = [];
 let ui = {};
 
 function fechaLegible(iso) {
@@ -37,6 +40,7 @@ function tarjeta(diseno) {
         <button type="button" class="btn btn-pequeno" data-accion="duplicar" data-id="${id}">Duplicar</button>
         <button type="button" class="btn btn-pequeno" data-accion="json" data-id="${id}">Exportar JSON</button>
         <button type="button" class="btn btn-pequeno" data-accion="png" data-id="${id}">Exportar PNG</button>
+        <button type="button" class="btn btn-pequeno" data-accion="paquete" data-id="${id}">Paquete para tienda</button>
         <a class="btn btn-pequeno" href="tienda.html?disenoId=${encodeURIComponent(diseno.id)}">Agregar a la tienda</a>
         <button type="button" class="btn btn-pequeno btn-peligro" data-accion="eliminar" data-id="${id}">Eliminar</button>
       </div>
@@ -107,6 +111,12 @@ async function alPulsar(evento) {
       const blob = await generarPng(diseno, { escala: 2, recortar: true });
       descargarArchivo(blob, `${nombreArchivo(diseno.nombre)}.png`);
       mostrarAviso('Imagen PNG exportada (2× el tamaño del reloj).');
+    } else if (accion === 'paquete') {
+      const tipoNombre = tipos.find((t) => t.id === diseno.tipo)?.nombre ?? 'Personalizado';
+      const presentacion = await generarPresentacion(diseno, { tamano: 1200, subtitulo: `${tipoNombre} · ${diseno.ancho} × ${diseno.alto} px` });
+      const paquete = await paqueteParaTienda({ diseno, presentacion, categoria: tipoNombre, marcas });
+      descargarArchivo(paquete, `${nombreArchivo(diseno.nombre)}-tienda.zip`);
+      mostrarAviso('Paquete para otra tienda descargado.');
     } else if (accion === 'eliminar') {
       if (!window.confirm(`¿Eliminar "${diseno.nombre}"? Esta acción no se puede deshacer.`)) return;
       await eliminarDiseno(id);
@@ -134,6 +144,20 @@ async function alImportar(evento) {
   }
 }
 
+/** Importa un diseño desde el código de transferencia que te compartieron. */
+async function alRecibir() {
+  const campo = document.querySelector('#codigo-recibir');
+  try {
+    const diseno = await decodificarDiseno(campo.value);
+    await guardarDiseno(diseno);
+    campo.value = '';
+    mostrarAviso(`Diseño "${diseno.nombre}" recibido.`);
+    await renderizar();
+  } catch (error) {
+    mostrarAviso(error.message, 'error');
+  }
+}
+
 async function iniciar() {
   const lista = document.querySelector('#lista-disenos');
   if (!lista) return;
@@ -142,6 +166,8 @@ async function iniciar() {
     estado: document.querySelector('#estado-biblioteca'),
   };
   tipos = await cargarDatos('tipos-reloj.json').catch(() => []);
+  marcas = await cargarDatos('marcas.json').catch(() => []);
+  document.querySelector('#btn-recibir')?.addEventListener('click', alRecibir);
   lista.addEventListener('click', alPulsar);
   document.querySelector('#entrada-json').addEventListener('change', alImportar);
   await renderizar();
