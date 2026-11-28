@@ -75,3 +75,11 @@ Limitaciones de la APK:
 - Es una APK de depuración, firmada con la clave de depuración. Para publicarla en Google Play hace falta una clave de firma propia y una compilación `release`.
 - Usa el icono por defecto de Android.
 - Requiere conexión: no funciona sin internet.
+
+### Descargar la APK
+
+La APK de depuración sin dirección configurada está en `apps/charla/dist/charla-debug.apk`. Para descargarla desde el móvil o el ordenador, abre el enlace raw de la rama:
+
+https://github.com/Candelilla17/find-skills/raw/claude/gracious-lamport-0zixho/apps/charla/dist/charla-debug.apk
+
+Como es de depuración, Android pedirá permitir la instalación desde fuentes desconocidas. Hasta que Charla esté desplegada, la APK solo muestra el aviso de configuración.
