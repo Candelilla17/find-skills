@@ -1,0 +1,15 @@
+{
+  "name": "watchface-studio",
+  "version": "0.1.0",
+  "description": "Estudio web para diseñar, guardar y comercializar esferas digitales de reloj.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node servidor.mjs",
+    "test": "node --test tests/estructura.test.mjs tests/unit.test.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

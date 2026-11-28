@@ -1,0 +1,52 @@
+[
+  {
+    "id": "circular",
+    "nombre": "Circular",
+    "forma": "circulo",
+    "descripcion": "Esfera redonda. Es el formato más común en relojes inteligentes.",
+    "imagen": "assets/images/circular.svg",
+    "resoluciones": [
+      { "id": "400x400", "ancho": 400, "alto": 400 },
+      { "id": "450x450", "ancho": 450, "alto": 450 },
+      { "id": "466x466", "ancho": 466, "alto": 466 },
+      { "id": "480x480", "ancho": 480, "alto": 480 }
+    ],
+    "predeterminada": "466x466"
+  },
+  {
+    "id": "cuadrado",
+    "nombre": "Cuadrado",
+    "forma": "cuadrado",
+    "descripcion": "Pantalla cuadrada con esquinas rectas.",
+    "imagen": "assets/images/cuadrado.svg",
+    "resoluciones": [
+      { "id": "360x360", "ancho": 360, "alto": 360 },
+      { "id": "396x396", "ancho": 396, "alto": 396 }
+    ],
+    "predeterminada": "396x396"
+  },
+  {
+    "id": "rectangular",
+    "nombre": "Rectangular",
+    "forma": "rectangulo",
+    "descripcion": "Pantalla alargada en vertical, con esquinas redondeadas.",
+    "imagen": "assets/images/rectangular.svg",
+    "resoluciones": [
+      { "id": "396x484", "ancho": 396, "alto": 484 },
+      { "id": "410x502", "ancho": 410, "alto": 502 }
+    ],
+    "predeterminada": "410x502"
+  },
+  {
+    "id": "clasico",
+    "nombre": "Clásico",
+    "forma": "circulo",
+    "descripcion": "Esfera redonda con marcadores romanos y estilo de relojería tradicional.",
+    "imagen": "assets/images/clasico.svg",
+    "resoluciones": [
+      { "id": "390x390", "ancho": 390, "alto": 390 },
+      { "id": "450x450", "ancho": 450, "alto": 450 }
+    ],
+    "predeterminada": "450x450"
+  }
+]

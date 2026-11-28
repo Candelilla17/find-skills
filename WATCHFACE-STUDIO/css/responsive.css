@@ -1,0 +1,50 @@
+/* Adaptación a tabletas y teléfonos. Margen lateral de 16 px en pantallas pequeñas. */
+
+@media (max-width: 900px) {
+  .grid-relojes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .main-header {
+    flex-wrap: wrap;
+    padding: 0.75rem 16px;
+  }
+
+  .main-header .btn {
+    order: 3;
+    width: 100%;
+  }
+
+  .main-nav {
+    order: 2;
+    width: 100%;
+    gap: 0.9rem;
+  }
+
+  .hero,
+  .bloque,
+  .pie {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .fila-medidas {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones .btn {
+    flex: 1 1 auto;
+  }
+
+  .panel-formulario {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .grid-relojes {
+    grid-template-columns: 1fr;
+  }
+}

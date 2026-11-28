@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Esfera circular">
+  <rect width="240" height="240" rx="24" fill="#141821"/>
+  <circle cx="120" cy="120" r="84" fill="#0d0f14" stroke="#7dd3fc" stroke-width="3"/>
+  <g stroke="#9aa3b5" stroke-width="3" stroke-linecap="round">
+    <line x1="120" y1="48" x2="120" y2="60"/>
+    <line x1="192" y1="120" x2="180" y2="120"/>
+    <line x1="120" y1="192" x2="120" y2="180"/>
+    <line x1="48" y1="120" x2="60" y2="120"/>
+  </g>
+  <line x1="120" y1="120" x2="120" y2="78" stroke="#f5f6fa" stroke-width="6" stroke-linecap="round"/>
+  <line x1="120" y1="120" x2="160" y2="98" stroke="#f5f6fa" stroke-width="4" stroke-linecap="round"/>
+  <line x1="120" y1="120" x2="152" y2="160" stroke="#ff5a4e" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="120" cy="120" r="5" fill="#ff5a4e"/>
+</svg>

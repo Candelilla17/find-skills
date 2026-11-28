@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Plataforma para diseñar y comercializar esferas digitales de reloj.">
+  <title>WatchFace Studio | Diseña tu reloj</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <header class="main-header">
+    <a class="logo" href="index.html">WATCHFACE STUDIO</a>
+
+    <nav class="main-nav" aria-label="Principal">
+      <a href="index.html" aria-current="page">Inicio</a>
+      <a href="pages/editor.html">Diseñador</a>
+      <a href="pages/mis-disenos.html">Mis diseños</a>
+      <a href="pages/catalogo.html">Catálogo</a>
+      <a href="pages/tienda.html">Tienda</a>
+    </nav>
+
+    <a class="btn btn-primario" id="btn-nueva-esfera" href="#seleccion-reloj">Crear esfera</a>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <p class="etiqueta">Estudio de esferas digitales</p>
+      <h1>Diseña una esfera única</h1>
+      <p class="hero-texto">
+        Personaliza tu reloj y convierte tus diseños en productos digitales.
+        No necesitas cuenta, licencia ni clave de activación para empezar.
+      </p>
+      <a class="btn btn-primario btn-grande" href="#seleccion-reloj">Comenzar diseño</a>
+    </section>
+
+    <!-- MÓDULO 01: SELECCIÓN DEL TIPO DE RELOJ -->
+    <section id="seleccion-reloj" class="bloque">
+      <div class="encabezado-bloque">
+        <span class="paso">Módulo 01</span>
+        <h2>Selecciona el tipo de reloj</h2>
+        <p>La forma define el área de diseño. Después podrás elegir la resolución.</p>
+      </div>
+
+      <div id="lista-relojes" class="grid-relojes" aria-live="polite"></div>
+      <p id="estado-relojes" class="estado" hidden></p>
+    </section>
+
+    <!-- CONFIGURACIÓN INICIAL -->
+    <section id="configuracion" class="bloque" hidden>
+      <div class="encabezado-bloque">
+        <span class="paso">Configuración</span>
+        <h2>Configura tu esfera</h2>
+        <p id="resumen-tipo"></p>
+      </div>
+
+      <form id="form-configuracion" class="panel-formulario" novalidate>
+        <label>
+          Resolución
+          <select id="resolucion" name="resolucion"></select>
+        </label>
+
+        <div class="fila-medidas" id="medidas-personalizadas" hidden>
+          <label>
+            Ancho (px)
+            <input type="number" id="ancho-personalizado" min="100" max="1000" step="1" value="450">
+          </label>
+          <label>
+            Alto (px)
+            <input type="number" id="alto-personalizado" min="100" max="1000" step="1" value="450">
+          </label>
+        </div>
+
+        <label>
+          Plantilla inicial
+          <select id="plantilla" name="plantilla"></select>
+        </label>
+        <p id="descripcion-plantilla" class="ayuda"></p>
+
+        <p id="error-configuracion" class="error" role="alert" hidden></p>
+
+        <div class="acciones">
+          <button type="button" class="btn" id="btn-cambiar-reloj">Cambiar reloj</button>
+          <button type="submit" class="btn btn-primario">Abrir diseñador</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="bloque">
+      <div class="encabezado-bloque">
+        <h2>Catálogo y tienda</h2>
+        <p>Explora esferas publicadas o prepara tus diseños para la venta.</p>
+      </div>
+      <div class="accesos">
+        <a class="tarjeta-acceso" href="pages/mis-disenos.html">
+          <h3>Mis diseños</h3>
+          <p>Abre, duplica o exporta los proyectos guardados en este navegador.</p>
+        </a>
+        <a class="tarjeta-acceso" href="pages/catalogo.html">
+          <h3>Catálogo</h3>
+          <p>Galería de esferas publicadas, con su ficha y su precio.</p>
+        </a>
+        <a class="tarjeta-acceso" href="pages/tienda.html">
+          <h3>Tienda</h3>
+          <p>Publica tus diseños, define precios y revisa el estado de cada uno.</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <p>WATCHFACE STUDIO © 2026</p>
+    <p>Diseña · Personaliza · Comparte · Comercializa</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

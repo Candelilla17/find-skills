@@ -1,0 +1,41 @@
+[
+  {
+    "id": "minimalista",
+    "nombre": "Minimalista",
+    "descripcion": "Fondo oscuro, marcadores de punto y manecillas finas.",
+    "tamanoBase": 450,
+    "fondo": { "tipo": "color", "color": "#0d0f14", "color2": "#1d2230", "angulo": 90 },
+    "elementos": [
+      { "tipo": "marcadores", "nombre": "Marcadores", "x": 0.5, "y": 0.5, "estilo": "puntos", "cantidad": 12, "radio": 186, "tamano": 6, "color": "#e8eaf0" },
+      { "tipo": "manecilla", "nombre": "Hora", "x": 0.5, "y": 0.5, "tipoManecilla": "hora", "largo": 96, "ancho": 10, "color": "#f5f6fa" },
+      { "tipo": "manecilla", "nombre": "Minutos", "x": 0.5, "y": 0.5, "tipoManecilla": "minuto", "largo": 148, "ancho": 7, "color": "#f5f6fa" },
+      { "tipo": "manecilla", "nombre": "Segundos", "x": 0.5, "y": 0.5, "tipoManecilla": "segundo", "largo": 168, "ancho": 2, "color": "#ff5a4e" },
+      { "tipo": "fecha", "nombre": "Fecha", "x": 0.5, "y": 0.73, "formato": "dia-numero", "fuente": "Arial", "tamano": 16, "color": "#9aa3b5" }
+    ]
+  },
+  {
+    "id": "clasico",
+    "nombre": "Clásico",
+    "descripcion": "Marcadores romanos, manecillas oscuras y fondo crema.",
+    "tamanoBase": 450,
+    "fondo": { "tipo": "color", "color": "#efe6d2", "color2": "#d9cbab", "angulo": 90 },
+    "elementos": [
+      { "tipo": "marcadores", "nombre": "Números romanos", "x": 0.5, "y": 0.5, "estilo": "romanos", "cantidad": 12, "radio": 166, "tamano": 24, "fuente": "Georgia", "color": "#2b2620" },
+      { "tipo": "manecilla", "nombre": "Hora", "x": 0.5, "y": 0.5, "tipoManecilla": "hora", "largo": 100, "ancho": 12, "color": "#2b2620" },
+      { "tipo": "manecilla", "nombre": "Minutos", "x": 0.5, "y": 0.5, "tipoManecilla": "minuto", "largo": 158, "ancho": 9, "color": "#2b2620" },
+      { "tipo": "manecilla", "nombre": "Segundos", "x": 0.5, "y": 0.5, "tipoManecilla": "segundo", "largo": 178, "ancho": 2, "color": "#8a3b12" }
+    ]
+  },
+  {
+    "id": "digital",
+    "nombre": "Digital",
+    "descripcion": "Hora grande en el centro, con fecha y batería.",
+    "tamanoBase": 450,
+    "fondo": { "tipo": "degradado", "color": "#101828", "color2": "#05070a", "angulo": 135 },
+    "elementos": [
+      { "tipo": "hora_digital", "nombre": "Hora", "x": 0.5, "y": 0.46, "formato": "24", "fuente": "Verdana", "tamano": 96, "color": "#ffffff" },
+      { "tipo": "fecha", "nombre": "Fecha", "x": 0.5, "y": 0.68, "formato": "dia-semana", "fuente": "Verdana", "tamano": 20, "color": "#7dd3fc" },
+      { "tipo": "bateria", "nombre": "Batería", "x": 0.5, "y": 0.2, "nivel": 80, "tamano": 14, "color": "#34d399" }
+    ]
+  }
+]
