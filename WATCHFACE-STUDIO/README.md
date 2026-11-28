@@ -48,6 +48,7 @@ npm run test:e2e  # flujos completos en Chromium con Playwright
 - `02-editor`: carga de plantillas, agregar y deshacer, arrastre, flechas, bloqueo, zoom, fondos, imágenes y tipografías (válidas e inválidas), diseño en móvil.
 - `03-biblioteca`: guardar, recargar, exportar JSON y PNG, duplicar, importar (válido e inválido), abrir, eliminar.
 - `04-tienda`: validación de publicaciones, publicar y retirar, catálogo con filtro, ficha de producto, editar y eliminar.
+- `05-funciones-profesionales`: GPS, reloj de arena, track, edición de texto y color desde la barra, doble clic para editar, ajustes de imagen, imagen de presentación, ayuda con `?` y persistencia de los elementos nuevos.
 
 ## Estructura del proyecto
 
@@ -87,6 +88,7 @@ WATCHFACE-STUDIO/
 ├── tests/
 │   ├── estructura.test.mjs    Comprueba que existen los archivos de la arquitectura
 │   ├── unit.test.mjs          Pruebas de la lógica pura
+│   ├── elementos-nuevos.test.mjs  Pruebas de GPS, reloj de arena, track e imagen
 │   ├── e2e.mjs                Ejecutor de las pruebas de navegador
 │   └── e2e/                   Flujos completos con Playwright
 ├── servidor.mjs               Servidor estático sin dependencias
@@ -97,7 +99,7 @@ WATCHFACE-STUDIO/
 
 1. **Inicio**: se elige el tipo de reloj (circular, cuadrado, rectangular o clásico), la resolución y una plantilla.
 2. **Diseñador**: se agregan elementos, se arrastran, se personalizan y se previsualizan con la hora fija (10:10:30) o en vivo.
-3. **Guardar**: el diseño queda en IndexedDB de este navegador. Se puede exportar a PNG (2×) o a JSON.
+3. **Guardar**: el diseño queda en IndexedDB de este navegador. Se puede exportar a PNG (2×), a JSON o a una imagen de presentación (la esfera dentro de una carcasa, con nombre y medidas).
 4. **Biblioteca**: abrir, duplicar, exportar, importar, publicar o eliminar.
 5. **Tienda**: se crea una publicación con título, descripción, precio, moneda y categoría. Puede quedar como borrador o publicada.
 6. **Catálogo**: muestra las publicaciones marcadas como publicadas, con filtro por categoría y ficha de producto.
@@ -114,6 +116,9 @@ WATCHFACE-STUDIO/
 | Ctrl/⌘ + D | Duplicar |
 | Ctrl/⌘ + S | Guardar |
 | Esc | Quitar la selección |
+| Doble clic sobre un texto | Editar su contenido en la barra superior |
+| F2 | Ir a la edición rápida del elemento seleccionado |
+| ? | Mostrar la ayuda de atajos |
 
 ## Formato de datos
 
@@ -138,7 +143,7 @@ WATCHFACE-STUDIO/
 }
 ```
 
-Tipos de elemento: `texto`, `hora_digital`, `fecha`, `bateria`, `marcadores`, `manecilla`, `imagen`.
+Tipos de elemento: `texto`, `hora_digital`, `fecha`, `bateria`, `gps`, `arena`, `track`, `marcadores`, `manecilla`, `imagen`.
 
 **Tipos de reloj (`data/tipos-reloj.json`):** `id`, `nombre`, `forma` (`circulo`, `cuadrado` o `rectangulo`), `descripcion`, `imagen`, `resoluciones` (lista de `{id, ancho, alto}`) y `predeterminada`.
 
@@ -174,7 +179,8 @@ La tienda está preparada, pero estas funciones necesitan un servidor con base d
 
 ## Limitaciones conocidas
 
-- La batería del diseño muestra el nivel configurado, no el del reloj real.
+- La batería, el GPS y el track muestran los valores que configuras; no leen datos del reloj ni del teléfono.
+- El reloj de arena se anima con los segundos de la hora de vista previa; en modo manual usa el llenado que indiques.
 - La hora "en vivo" de la vista previa usa la hora del equipo que visualiza.
 - Las medidas son píxeles del diseño; no hay perfiles de dispositivos concretos.
 - Las tipografías propias se guardan dentro del diseño; un JSON grande puede tardar más en abrirse.

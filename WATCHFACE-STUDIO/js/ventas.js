@@ -2,7 +2,7 @@
 // Las ventas reales necesitan un backend seguro con pasarela de pago; aquí solo se gestiona el catálogo local.
 import { cargarDatos, escapar, formatearPrecio, mostrarAviso } from './app.js';
 import { idUnico } from './elementos.js';
-import { generarPng } from './reloj.js';
+import { generarPresentacion } from './reloj.js';
 import {
   eliminarPublicacion, guardarPublicacion, listarDisenos, listarPublicaciones,
   obtenerDiseno, obtenerPublicacion,
@@ -10,7 +10,7 @@ import {
 
 export const MONEDAS = ['USD', 'EUR', 'MXN'];
 const SITUACIONES = ['borrador', 'publicado'];
-const TAMANO_IMAGEN_PUBLICACION = 512;
+const TAMANO_IMAGEN_PUBLICACION = 800;
 
 /** Valida los datos de una publicación. Devuelve un mensaje de error o null si todo es correcto. */
 export function validarPublicacion(datos) {
@@ -103,7 +103,10 @@ async function alEnviar(evento) {
     const diseno = await obtenerDiseno(datos.disenoId);
     if (!diseno) return mostrarErrorFormulario('El diseño seleccionado ya no existe. Recarga la página.');
 
-    const imagen = await generarPng(diseno, { escala: TAMANO_IMAGEN_PUBLICACION / diseno.ancho, recortar: true });
+    const imagen = await generarPresentacion(diseno, {
+      tamano: TAMANO_IMAGEN_PUBLICACION,
+      subtitulo: `${nombreCategoria(diseno.tipo)} · ${diseno.ancho} × ${diseno.alto} px`,
+    });
     const anterior = editandoId ? await obtenerPublicacion(editandoId) : null;
 
     await guardarPublicacion({

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node servidor.mjs",
-    "test": "node --test tests/estructura.test.mjs tests/unit.test.mjs",
+    "test": "node --test tests/estructura.test.mjs tests/unit.test.mjs tests/elementos-nuevos.test.mjs",
     "test:e2e": "node tests/e2e.mjs"
   },
   "engines": {

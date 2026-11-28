@@ -25,33 +25,46 @@
 
   <main class="editor">
 
-    <!-- HERRAMIENTAS: elementos y archivos -->
+    <!-- HERRAMIENTAS: elementos agrupados y archivos -->
     <aside class="panel panel-izquierdo" aria-label="Herramientas">
-      <h2 class="titulo-panel">Elementos</h2>
-      <div class="rejilla-herramientas">
-        <button type="button" class="btn" data-agregar="texto">Texto</button>
-        <button type="button" class="btn" data-agregar="hora_digital">Hora digital</button>
-        <button type="button" class="btn" data-agregar="fecha">Fecha</button>
-        <button type="button" class="btn" data-agregar="bateria">Batería</button>
-        <button type="button" class="btn" data-agregar="marcadores">Marcadores</button>
-        <button type="button" class="btn" data-agregar="manecilla" data-manecilla="hora">Manecilla horas</button>
-        <button type="button" class="btn" data-agregar="manecilla" data-manecilla="minuto">Manecilla minutos</button>
-        <button type="button" class="btn" data-agregar="manecilla" data-manecilla="segundo">Manecilla segundos</button>
-      </div>
+      <section class="grupo-herramientas">
+        <h2 class="titulo-panel">Texto</h2>
+        <div class="rejilla-herramientas">
+          <button type="button" class="btn" data-agregar="texto" title="Texto libre con tipografía, color y sombra">Texto</button>
+          <button type="button" class="btn" data-agregar="hora_digital" title="Hora en formato digital">Hora digital</button>
+          <button type="button" class="btn" data-agregar="fecha" title="Fecha del día">Fecha</button>
+        </div>
+      </section>
 
-      <h2 class="titulo-panel">Archivos</h2>
-      <label class="btn boton-archivo" for="entrada-imagen">Subir imagen</label>
-      <input type="file" id="entrada-imagen" accept="image/png,image/jpeg,image/webp" hidden>
-      <label class="btn boton-archivo" for="entrada-fuente">Subir tipografía</label>
-      <input type="file" id="entrada-fuente" accept=".ttf,.otf,.woff,.woff2" hidden>
-      <p class="ayuda">PNG, JPG o WEBP de hasta 8 MB (se reducen a 1024 px). Tipografías TTF, OTF, WOFF o WOFF2 de hasta 2 MB.</p>
+      <section class="grupo-herramientas">
+        <h2 class="titulo-panel">Indicadores</h2>
+        <div class="rejilla-herramientas">
+          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="hora">Manecilla horas</button>
+          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="minuto">Manecilla minutos</button>
+          <button type="button" class="btn" data-agregar="manecilla" data-manecilla="segundo">Manecilla segundos</button>
+          <button type="button" class="btn" data-agregar="marcadores" title="Puntos, líneas o números alrededor de la esfera">Marcadores</button>
+          <button type="button" class="btn" data-agregar="bateria" title="Indicador de batería">Batería</button>
+          <button type="button" class="btn" data-agregar="gps" title="Icono GPS, barras de señal y coordenadas">GPS</button>
+          <button type="button" class="btn" data-agregar="arena" title="Reloj de arena animado con los segundos">Reloj de arena</button>
+          <button type="button" class="btn" data-agregar="track" title="Anillo de progreso para actividad o metas">Track (progreso)</button>
+        </div>
+      </section>
+
+      <section class="grupo-herramientas">
+        <h2 class="titulo-panel">Imagen y tipografía</h2>
+        <label class="btn boton-archivo" for="entrada-imagen">Subir imagen</label>
+        <input type="file" id="entrada-imagen" accept="image/png,image/jpeg,image/webp" hidden>
+        <label class="btn boton-archivo" for="entrada-fuente">Subir tipografía</label>
+        <input type="file" id="entrada-fuente" accept=".ttf,.otf,.woff,.woff2" hidden>
+        <p class="ayuda">PNG, JPG o WEBP de hasta 8 MB (se reducen a 1024 px). Tipografías TTF, OTF, WOFF o WOFF2 de hasta 2 MB.</p>
+      </section>
     </aside>
 
-    <!-- ÁREA CENTRAL: lienzo y vista previa -->
+    <!-- ÁREA CENTRAL: barra de edición, barra contextual, lienzo y estado -->
     <section class="area-diseno" aria-label="Área de diseño">
       <div class="barra-herramientas" role="toolbar" aria-label="Edición y vista">
-        <button type="button" id="deshacer" class="btn btn-pequeno" disabled>Deshacer</button>
-        <button type="button" id="rehacer" class="btn btn-pequeno" disabled>Rehacer</button>
+        <button type="button" id="deshacer" class="btn btn-pequeno" disabled title="Deshacer (Ctrl+Z)">Deshacer</button>
+        <button type="button" id="rehacer" class="btn btn-pequeno" disabled title="Rehacer (Ctrl+Y)">Rehacer</button>
         <span class="separador" aria-hidden="true"></span>
         <button type="button" id="zoom-menos" class="btn btn-pequeno" aria-label="Alejar">−</button>
         <span id="zoom-etiqueta" class="zoom-etiqueta" aria-live="polite">100 %</span>
@@ -65,13 +78,22 @@
             <option value="en-vivo">Hora en vivo</option>
           </select>
         </label>
+        <button type="button" id="btn-ayuda" class="btn btn-pequeno btn-ayuda" title="Atajos de teclado (?)">Atajos ?</button>
       </div>
+
+      <section id="barra-contextual" class="barra-contextual" aria-label="Edición rápida del elemento seleccionado" hidden>
+        <p id="titulo-contextual" class="barra-contextual-titulo">Elemento</p>
+        <div id="campos-contextuales" class="campos-contextuales"></div>
+      </section>
 
       <div id="escenario" class="escenario">
         <canvas id="lienzo" class="lienzo" role="img" aria-label="Vista previa de la esfera"></canvas>
       </div>
 
-      <p id="estado-editor" class="barra-estado" aria-live="polite"></p>
+      <p id="estado-editor" class="barra-estado" aria-live="polite">
+        <span id="indicador-guardado" class="estado-punto" aria-hidden="true"></span>
+        <span id="texto-estado"></span>
+      </p>
     </section>
 
     <!-- PROPIEDADES: proyecto, fondo, capas y elemento seleccionado -->
@@ -84,15 +106,16 @@
         </label>
         <p id="resumen-diseno" class="ayuda"></p>
         <div class="fila-botones">
-          <button type="button" id="btn-guardar" class="btn btn-primario">Guardar</button>
+          <button type="button" id="btn-guardar" class="btn btn-primario" title="Guardar (Ctrl+S)">Guardar</button>
           <button type="button" id="btn-exportar-json" class="btn">Exportar JSON</button>
         </div>
         <div class="fila-botones">
           <button type="button" id="btn-exportar-png" class="btn">Exportar PNG</button>
+          <button type="button" id="btn-exportar-presentacion" class="btn">Presentación</button>
         </div>
         <label class="en-linea">
           <input type="checkbox" id="recortar" checked>
-          Recortar la imagen a la forma de la pantalla
+          Recortar el PNG a la forma de la pantalla
         </label>
       </section>
 
@@ -126,7 +149,7 @@
 
       <section class="bloque-panel">
         <h2 class="titulo-panel" id="titulo-propiedades">Propiedades</h2>
-        <p id="sin-seleccion" class="ayuda">Selecciona un elemento en el lienzo o en la lista de capas. Con las flechas del teclado lo mueves 1 px (Mayús: 10 px).</p>
+        <p id="sin-seleccion" class="ayuda">Selecciona un elemento en el lienzo o en la lista de capas. Doble clic sobre un texto para editarlo.</p>
         <div id="propiedades" class="propiedades"></div>
         <div id="acciones-elemento" class="fila-botones" hidden>
           <button type="button" id="btn-duplicar" class="btn">Duplicar</button>
@@ -136,6 +159,28 @@
     </aside>
 
   </main>
+
+  <dialog id="dialogo-ayuda" class="ayuda-dialogo" aria-labelledby="titulo-ayuda">
+    <form method="dialog">
+      <h2 id="titulo-ayuda">Atajos y consejos</h2>
+      <dl class="atajos">
+        <dt>Flechas</dt><dd>Mover el elemento 1 px (Mayús: 10 px)</dd>
+        <dt>Doble clic</dt><dd>Editar el texto del elemento</dd>
+        <dt>F2</dt><dd>Ir a la edición rápida del elemento seleccionado</dd>
+        <dt>Supr / Retroceso</dt><dd>Eliminar el elemento</dd>
+        <dt>Ctrl + Z</dt><dd>Deshacer</dd>
+        <dt>Ctrl + Y</dt><dd>Rehacer</dd>
+        <dt>Ctrl + D</dt><dd>Duplicar</dd>
+        <dt>Ctrl + S</dt><dd>Guardar</dd>
+        <dt>Esc</dt><dd>Quitar la selección</dd>
+        <dt>?</dt><dd>Mostrar esta ayuda</dd>
+      </dl>
+      <p class="ayuda">Las imágenes admiten ajuste, zoom, desplazamiento, recorte circular, brillo, contraste, saturación y desenfoque. El GPS y el track muestran los valores que configuras; no leen datos del reloj.</p>
+      <div class="acciones">
+        <button type="submit" class="btn btn-primario">Entendido</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="../js/editor.js"></script>
 </body>

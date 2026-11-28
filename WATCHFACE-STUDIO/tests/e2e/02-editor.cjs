@@ -23,7 +23,7 @@ const ok = (c, m) => { if (!c) fallos++; console.log((c ? 'OK   ' : 'FALLO') + '
 
   await page.click('[data-agregar="texto"]');
   ok((await capas()) === 6 && (await page.locator('.capa.activa').count()) === 1, 'agregar texto: 6 capas y nuevo elemento seleccionado');
-  await page.fill('#propiedades [data-clave="texto"]', 'Hola');
+  await page.fill('#propiedades [data-campo="texto"]', 'Hola');
   await page.click('#deshacer');
   ok((await capas()) === 5 || (await capas()) === 6, `deshacer ejecutado (capas ${await capas()})`);
   ok((await page.textContent('#estado-editor')).includes('elementos'), 'barra de estado visible');
@@ -32,25 +32,25 @@ const ok = (c, m) => { if (!c) fallos++; console.log((c ? 'OK   ' : 'FALLO') + '
   const box = await page.locator('#lienzo').boundingBox();
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   await page.click('#lista-capas .capa-nombre:has-text("Texto")');
-  const xAntes = Number(await page.inputValue('#propiedades [data-clave="x"]'));
+  const xAntes = Number(await page.inputValue('#propiedades [data-campo="x"]'));
   await page.mouse.move(cx, cy);
   await page.mouse.down();
   await page.mouse.move(cx + 60, cy + 30, { steps: 8 });
   await page.mouse.up();
-  const xDespues = Number(await page.inputValue('#propiedades [data-clave="x"]'));
+  const xDespues = Number(await page.inputValue('#propiedades [data-campo="x"]'));
   ok(xDespues > xAntes + 20, `arrastrar mueve el elemento (x ${xAntes} -> ${xDespues})`);
   await page.click('#deshacer');
-  const xDeshecho = Number(await page.inputValue('#propiedades [data-clave="x"]'));
+  const xDeshecho = Number(await page.inputValue('#propiedades [data-campo="x"]'));
   ok(xDeshecho === xAntes, `deshacer el arrastre restaura x (${xDeshecho})`);
 
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+ArrowDown');
-  const xFlecha = Number(await page.inputValue('#propiedades [data-clave="x"]'));
-  const yFlecha = Number(await page.inputValue('#propiedades [data-clave="y"]'));
+  const xFlecha = Number(await page.inputValue('#propiedades [data-campo="x"]'));
+  const yFlecha = Number(await page.inputValue('#propiedades [data-campo="y"]'));
   ok(xFlecha === xAntes + 1 && yFlecha > 240, `flechas: mueven 1 px y Mayús+flecha 10 px (x=${xFlecha}, y=${yFlecha})`);
 
-  await page.fill('#propiedades [data-clave="tamano"]', '60');
-  ok(await page.evaluate(() => document.querySelector('#propiedades [data-clave="tamano"]').value === '60'), 'tamaño de texto editable');
+  await page.fill('#propiedades [data-campo="tamano"]', '60');
+  ok(await page.evaluate(() => document.querySelector('#propiedades [data-campo="tamano"]').value === '60'), 'tamaño de texto editable');
 
   await page.click('#zoom-mas');
   ok((await page.textContent('#zoom-etiqueta')).includes('%'), `zoom + (${await page.textContent('#zoom-etiqueta')})`);
@@ -62,11 +62,11 @@ const ok = (c, m) => { if (!c) fallos++; console.log((c ? 'OK   ' : 'FALLO') + '
 
   await page.click('#lista-capas .capa:has(.capa-nombre:has-text("Fecha")) [data-accion="bloquear"]');
   await page.click('#lista-capas .capa-nombre:has-text("Fecha")');
-  const fechaX = Number(await page.inputValue('#propiedades [data-clave="x"]'));
+  const fechaX = Number(await page.inputValue('#propiedades [data-campo="x"]'));
   const box2 = await page.locator("#lienzo").boundingBox();
   await page.mouse.move(box2.x + box2.width / 2, box2.y + box2.height * 0.73);
   await page.mouse.down(); await page.mouse.move(box2.x + box2.width / 2 + 80, box2.y + box2.height * 0.73 + 80, { steps: 6 }); await page.mouse.up();
-  ok(Number(await page.inputValue('#propiedades [data-clave="x"]')) === fechaX, 'elemento bloqueado no se arrastra');
+  ok(Number(await page.inputValue('#propiedades [data-campo="x"]')) === fechaX, 'elemento bloqueado no se arrastra');
 
   await page.click('#lista-capas .capa:has(.capa-nombre:has-text("Marcadores")) [data-accion="visible"]');
   ok(await page.locator('#lista-capas .capa.oculta').count() === 1, 'ocultar capa aplica clase oculta');
@@ -100,7 +100,7 @@ const ok = (c, m) => { if (!c) fallos++; console.log((c ? 'OK   ' : 'FALLO') + '
     await page.setInputFiles('#entrada-fuente', ttf);
     await page.waitForTimeout(600);
     await page.click('#lista-capas .capa-nombre:has-text("Texto")');
-    const opciones = await page.locator('#propiedades select[data-clave="fuente"] option').allTextContents().catch(() => []);
+    const opciones = await page.locator('#propiedades select[data-campo="fuente"] option').allTextContents().catch(() => []);
     ok(opciones.length > 4, `tipografía propia aparece en la lista (${opciones.length} opciones)`);
   } else {
     console.log('SKIP tipografía real: no hay .ttf en el sistema');

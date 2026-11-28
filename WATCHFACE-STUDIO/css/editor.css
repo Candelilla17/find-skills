@@ -230,3 +230,109 @@
   font-size: 0.88rem;
   padding: 8px 2px;
 }
+
+/* ---------- Herramientas agrupadas ---------- */
+.grupo-herramientas { margin-bottom: 20px; }
+
+.grupo-herramientas .titulo-panel { margin-bottom: 8px; }
+
+.grupo-herramientas .rejilla-herramientas { margin-bottom: 0; }
+
+.btn-ayuda { margin-left: auto; }
+
+/* ---------- Barra contextual (edición rápida) ---------- */
+.barra-contextual {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 10px 14px;
+  background: #0f131c;
+  border-bottom: 1px solid var(--borde);
+}
+
+.barra-contextual[hidden] { display: none !important; }
+
+.barra-contextual-titulo {
+  margin: 0;
+  min-width: 96px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.campos-contextuales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+
+.campo-compacto {
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.campo-compacto input[type="text"] { min-width: 200px; min-height: 34px; }
+.campo-compacto input[type="number"] { width: 84px; min-height: 34px; }
+.campo-compacto input[type="color"] { width: 56px; min-height: 34px; }
+.campo-compacto input[type="range"] { width: 120px; }
+.campo-compacto select { min-width: 130px; min-height: 34px; padding: 0.3rem 0.5rem; }
+
+/* ---------- Estado de guardado ---------- */
+.barra-estado {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.estado-punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex: none;
+}
+
+.estado-punto.sin-guardar { background: #fbbf24; }
+
+/* ---------- Diálogo de ayuda ---------- */
+.ayuda-dialogo {
+  width: calc(100% - 32px);
+  max-width: 560px;
+  padding: 1.5rem;
+  color: var(--texto);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.ayuda-dialogo::backdrop { background: rgba(3, 4, 8, 0.7); }
+
+.ayuda-dialogo h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+
+.atajos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  margin: 0 0 1rem;
+}
+
+.atajos dt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--acento);
+}
+
+.atajos dd {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}

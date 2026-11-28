@@ -11,6 +11,9 @@ export const ETIQUETAS_TIPO = Object.freeze({
   hora_digital: 'Hora digital',
   fecha: 'Fecha',
   bateria: 'Batería',
+  gps: 'GPS',
+  arena: 'Reloj de arena',
+  track: 'Track',
   marcadores: 'Marcadores',
   manecilla: 'Manecilla',
   imagen: 'Imagen',
@@ -20,10 +23,10 @@ const ROMANOS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 
 const COLOR_HEX = /^#[0-9a-f]{6}$/i;
 const SRC_IMAGEN = /^data:image\/(png|jpeg|webp);base64,/;
 const CLAVES_BASE = new Set(['nombre', 'color', 'x', 'y', 'rot', 'escala', 'opacidad']);
-const CLAVES_ESCALABLES = ['radio', 'tamano', 'largo', 'ancho', 'alto'];
+const CLAVES_ESCALABLES = ['radio', 'tamano', 'largo', 'ancho', 'alto', 'grosor'];
 
 // ---------------------------------------------------------------------------
-// Definición de campos editables (usados por el panel de propiedades)
+// Definición de campos editables (panel de propiedades y barra contextual)
 // ---------------------------------------------------------------------------
 
 const CAMPO = {
@@ -75,18 +78,87 @@ const TIPO_MANECILLA = {
   ],
 };
 
+const PESO = {
+  clave: 'peso', etiqueta: 'Grosor de letra', tipo: 'select',
+  opciones: [
+    { valor: 'normal', etiqueta: 'Normal' },
+    { valor: 'negrita', etiqueta: 'Negrita' },
+  ],
+};
+
+const SOMBRA = {
+  clave: 'sombra', etiqueta: 'Sombra', tipo: 'select',
+  opciones: [
+    { valor: 'no', etiqueta: 'Sin sombra' },
+    { valor: 'si', etiqueta: 'Con sombra' },
+  ],
+};
+
+const AJUSTE = {
+  clave: 'ajuste', etiqueta: 'Ajuste', tipo: 'select',
+  opciones: [
+    { valor: 'contener', etiqueta: 'Contener (ver completa)' },
+    { valor: 'cubrir', etiqueta: 'Cubrir (llenar el marco)' },
+    { valor: 'estirar', etiqueta: 'Estirar' },
+  ],
+};
+
+const RECORTE = {
+  clave: 'recorte', etiqueta: 'Recorte', tipo: 'select',
+  opciones: [
+    { valor: 'ninguno', etiqueta: 'Rectángulo' },
+    { valor: 'redondeado', etiqueta: 'Esquinas redondeadas' },
+    { valor: 'circulo', etiqueta: 'Círculo' },
+  ],
+};
+
+const LLENADO_ARENA = {
+  clave: 'automatico', etiqueta: 'Llenado', tipo: 'select',
+  opciones: [
+    { valor: 'tiempo', etiqueta: 'Según los segundos (animado)' },
+    { valor: 'manual', etiqueta: 'Manual' },
+  ],
+};
+
 const POSICION = [CAMPO.x, CAMPO.y];
 const APARIENCIA = [CAMPO.rot, CAMPO.escala, CAMPO.opacidad];
 
 const CAMPOS_TIPO = {
-  texto: [CAMPO.nombre, CAMPO.texto, CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA],
-  hora_digital: [CAMPO.nombre, FORMATO_HORA, CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA],
-  fecha: [CAMPO.nombre, FORMATO_FECHA, CAMPO.fuente, CAMPO.tamano, CAMPO.color, ...POSICION, ...APARIENCIA],
+  texto: [CAMPO.nombre, CAMPO.texto, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
+  hora_digital: [CAMPO.nombre, FORMATO_HORA, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
+  fecha: [CAMPO.nombre, FORMATO_FECHA, CAMPO.fuente, CAMPO.tamano, PESO, SOMBRA, CAMPO.color, ...POSICION, ...APARIENCIA],
   bateria: [
     CAMPO.nombre,
     { clave: 'nivel', etiqueta: 'Nivel mostrado (%)', tipo: 'rango', min: 0, max: 100, paso: 1 },
     { clave: 'tamano', etiqueta: 'Altura (px)', tipo: 'numero', min: 4, max: 200, paso: 1 },
     CAMPO.color, ...POSICION, ...APARIENCIA,
+  ],
+  gps: [
+    CAMPO.nombre,
+    { clave: 'texto', etiqueta: 'Coordenadas', tipo: 'texto' },
+    { clave: 'senal', etiqueta: 'Señal (barras)', tipo: 'rango', min: 0, max: 4, paso: 1 },
+    { clave: 'tamano', etiqueta: 'Tamaño (px)', tipo: 'numero', min: 4, max: 200, paso: 1 },
+    CAMPO.color, ...POSICION, ...APARIENCIA,
+  ],
+  arena: [
+    CAMPO.nombre, LLENADO_ARENA,
+    { clave: 'llenado', etiqueta: 'Llenado manual (%)', tipo: 'rango', min: 0, max: 100, paso: 1 },
+    { clave: 'tamano', etiqueta: 'Altura (px)', tipo: 'numero', min: 8, max: 400, paso: 1 },
+    { clave: 'color', etiqueta: 'Color del marco', tipo: 'color' },
+    { clave: 'colorArena', etiqueta: 'Color de la arena', tipo: 'color' },
+    ...POSICION, ...APARIENCIA,
+  ],
+  track: [
+    CAMPO.nombre,
+    { clave: 'valor', etiqueta: 'Progreso (%)', tipo: 'rango', min: 0, max: 100, paso: 1 },
+    { clave: 'radio', etiqueta: 'Radio (px)', tipo: 'numero', min: 10, max: 1000, paso: 1 },
+    { clave: 'grosor', etiqueta: 'Grosor (px)', tipo: 'numero', min: 1, max: 200, paso: 1 },
+    { clave: 'color', etiqueta: 'Color del progreso', tipo: 'color' },
+    { clave: 'colorFondo', etiqueta: 'Color de la pista', tipo: 'color' },
+    { clave: 'texto', etiqueta: 'Etiqueta', tipo: 'texto' },
+    { clave: 'tamano', etiqueta: 'Tamaño de la etiqueta (px)', tipo: 'numero', min: 2, max: 200, paso: 1 },
+    CAMPO.fuente,
+    ...POSICION, CAMPO.opacidad,
   ],
   marcadores: [
     CAMPO.nombre, ESTILO_MARCADORES,
@@ -105,6 +177,14 @@ const CAMPOS_TIPO = {
     CAMPO.nombre,
     { clave: 'ancho', etiqueta: 'Ancho (px)', tipo: 'numero', min: 4, max: 2000, paso: 1 },
     { clave: 'alto', etiqueta: 'Alto (px)', tipo: 'numero', min: 4, max: 2000, paso: 1 },
+    AJUSTE, RECORTE,
+    { clave: 'zoom', etiqueta: 'Zoom de la imagen', tipo: 'rango', min: 0.5, max: 3, paso: 0.05 },
+    { clave: 'despX', etiqueta: 'Desplazamiento X (px)', tipo: 'numero', min: -2000, max: 2000, paso: 1 },
+    { clave: 'despY', etiqueta: 'Desplazamiento Y (px)', tipo: 'numero', min: -2000, max: 2000, paso: 1 },
+    { clave: 'brillo', etiqueta: 'Brillo (%)', tipo: 'rango', min: 0, max: 200, paso: 1 },
+    { clave: 'contraste', etiqueta: 'Contraste (%)', tipo: 'rango', min: 0, max: 200, paso: 1 },
+    { clave: 'saturacion', etiqueta: 'Saturación (%)', tipo: 'rango', min: 0, max: 200, paso: 1 },
+    { clave: 'desenfoque', etiqueta: 'Desenfoque (px)', tipo: 'rango', min: 0, max: 20, paso: 1 },
     ...POSICION, ...APARIENCIA,
   ],
 };
@@ -149,19 +229,28 @@ function defectos(tipo, { ancho, alto }, datos = {}) {
   const base = { x: ancho / 2, y: alto / 2, rot: 0, escala: 1, opacidad: 1, color: '#ffffff' };
   switch (tipo) {
     case 'texto':
-      return { ...base, texto: 'Texto', fuente: 'Arial', tamano: 32 };
+      return { ...base, texto: 'Texto', fuente: 'Arial', tamano: 32, peso: 'normal', sombra: 'no' };
     case 'hora_digital':
-      return { ...base, formato: '24', fuente: 'Verdana', tamano: Math.round(lado * 0.16) };
+      return { ...base, formato: '24', fuente: 'Verdana', tamano: Math.round(lado * 0.16), peso: 'normal', sombra: 'no' };
     case 'fecha':
-      return { ...base, formato: 'dia-numero', fuente: 'Arial', tamano: 18, color: '#9aa3b5' };
+      return { ...base, formato: 'dia-numero', fuente: 'Arial', tamano: 18, color: '#9aa3b5', peso: 'normal', sombra: 'no' };
     case 'bateria':
       return { ...base, nivel: 75, tamano: 14, color: '#34d399' };
+    case 'gps':
+      return { ...base, y: Math.round(alto * 0.3), texto: '41.39° N · 2.17° E', senal: 3, tamano: Math.max(4, Math.round(lado * 0.05)), color: '#7dd3fc' };
+    case 'arena':
+      return { ...base, y: Math.round(alto * 0.86), automatico: 'tiempo', llenado: 50, tamano: Math.round(lado * 0.18), color: '#e5e7eb', colorArena: '#f59e0b' };
+    case 'track':
+      return {
+        ...base, valor: 65, radio: Math.round(lado * 0.42), grosor: Math.max(2, Math.round(lado * 0.05)),
+        color: '#34d399', colorFondo: '#2a3143', texto: '', tamano: Math.max(4, Math.round(lado * 0.07)), fuente: 'Arial',
+      };
     case 'marcadores':
       return { ...base, estilo: 'puntos', cantidad: 12, radio: Math.round(lado * 0.41), tamano: 6, fuente: 'Arial', color: '#e8eaf0' };
     case 'manecilla': {
       const tipoManecilla = ['hora', 'minuto', 'segundo'].includes(datos.tipoManecilla) ? datos.tipoManecilla : 'hora';
-      const largo = { hora: 0.24, minuto: 0.34, segundo: 0.38 }[tipoManecilla] ?? 0.24;
-      const grosor = { hora: 10, minuto: 7, segundo: 2 }[tipoManecilla] ?? 10;
+      const largo = { hora: 0.24, minuto: 0.34, segundo: 0.38 }[tipoManecilla];
+      const grosor = { hora: 10, minuto: 7, segundo: 2 }[tipoManecilla];
       return {
         ...base,
         tipoManecilla,
@@ -171,7 +260,11 @@ function defectos(tipo, { ancho, alto }, datos = {}) {
       };
     }
     case 'imagen':
-      return { ...base, src: '', ancho: Math.round(lado * 0.4), alto: Math.round(lado * 0.4) };
+      return {
+        ...base, src: '', ancho: Math.round(lado * 0.4), alto: Math.round(lado * 0.4),
+        ajuste: 'contener', recorte: 'ninguno', zoom: 1, despX: 0, despY: 0,
+        brillo: 100, contraste: 100, saturacion: 100, desenfoque: 0,
+      };
     default:
       return base;
   }
@@ -211,6 +304,9 @@ export function normalizarElemento(bruto, contexto) {
         break;
       case 'fuente':
         el[clave] = textoLimitado(bruto[clave], 40) || d[clave];
+        break;
+      case 'color':
+        el[clave] = colorValido(bruto[clave], d[clave]);
         break;
       case 'select':
         el[clave] = campo.opciones.some((o) => o.valor === bruto[clave]) ? bruto[clave] : d[clave];
@@ -319,9 +415,9 @@ function contenidoTexto(el, hora) {
   return el.texto ?? '';
 }
 
-function fuenteCss(nombre, tamano) {
+function fuenteCss(nombre, tamano, peso = 'normal') {
   const familia = String(nombre || 'Arial').replace(/["\\]/g, '');
-  return `${tamano}px "${familia}", Arial, sans-serif`;
+  return `${peso === 'negrita' ? 'bold ' : ''}${tamano}px "${familia}", Arial, sans-serif`;
 }
 
 function rectanguloRedondeado(ctx, x, y, ancho, alto, radio) {
@@ -340,6 +436,12 @@ export function anguloManecilla(tipo, { h, m, s }) {
   return ((h % 12) + m / 60 + s / 3600) * 30;
 }
 
+/** Fracción de arena en la mitad inferior: según los segundos o según el llenado manual. */
+export function fraccionArena(el, hora = HORA_FIJA) {
+  if (el.automatico === 'manual') return limitar(el.llenado / 100, 0, 1);
+  return limitar(hora.s / 60, 0, 1);
+}
+
 export function matrizElemento(el, hora = HORA_FIJA) {
   const grados = el.tipo === 'manecilla' ? anguloManecilla(el.tipoManecilla, hora) : (el.rot ?? 0);
   return {
@@ -350,6 +452,28 @@ export function matrizElemento(el, hora = HORA_FIJA) {
   };
 }
 
+/** Geometría del indicador GPS (icono, nombre, barras y coordenadas), en píxeles locales. */
+function geometriaGps(ctx, el) {
+  const t = el.tamano;
+  ctx.save();
+  ctx.font = `bold ${t * 0.85}px Arial, sans-serif`;
+  const anchoGps = ctx.measureText('GPS').width;
+  ctx.font = fuenteCss('Arial', t * 0.8);
+  const anchoCoordenadas = el.texto ? ctx.measureText(el.texto).width : 0;
+  ctx.restore();
+
+  const pin = t * 0.6;
+  const hueco = t * 0.25;
+  const separacion = t * 0.5;
+  const barras = t * 1.24;
+  const anchoLinea1 = pin + hueco + anchoGps + separacion + barras;
+  return {
+    t, pin, hueco, separacion, barras, anchoLinea1,
+    W: Math.max(anchoLinea1, anchoCoordenadas) + t * 0.6,
+    H: t * 2.6,
+  };
+}
+
 /** Caja local (sin transformar) que ocupa el elemento, centrada en su origen. */
 export function limitesLocales(ctx, el, hora = HORA_FIJA) {
   switch (el.tipo) {
@@ -357,7 +481,7 @@ export function limitesLocales(ctx, el, hora = HORA_FIJA) {
     case 'hora_digital':
     case 'fecha': {
       ctx.save();
-      ctx.font = fuenteCss(el.fuente, el.tamano);
+      ctx.font = fuenteCss(el.fuente, el.tamano, el.peso);
       const ancho = Math.max(ctx.measureText(contenidoTexto(el, hora)).width, 4);
       ctx.restore();
       const alto = el.tamano * 1.2;
@@ -367,6 +491,19 @@ export function limitesLocales(ctx, el, hora = HORA_FIJA) {
       const ancho = el.tamano * 2.6;
       const alto = el.tamano;
       return { x0: -ancho / 2 - 2, y0: -alto / 2 - 2, x1: ancho / 2 + 6, y1: alto / 2 + 2 };
+    }
+    case 'gps': {
+      const g = geometriaGps(ctx, el);
+      return { x0: -g.W / 2, y0: -g.H / 2, x1: g.W / 2, y1: g.H / 2 };
+    }
+    case 'arena': {
+      const alto = el.tamano;
+      const ancho = alto * 0.62;
+      return { x0: -ancho / 2 - 5, y0: -alto / 2 - 7, x1: ancho / 2 + 5, y1: alto / 2 + 7 };
+    }
+    case 'track': {
+      const r = el.radio + el.grosor / 2 + 2;
+      return { x0: -r, y0: -r, x1: r, y1: r };
     }
     case 'marcadores': {
       const r = el.radio + el.tamano * 2 + 6;
@@ -444,8 +581,8 @@ export function esperarImagenes(elementos) {
 // Dibujo
 // ---------------------------------------------------------------------------
 
-function dibujarTexto(ctx, texto, fuente, tamano) {
-  ctx.font = fuenteCss(fuente, tamano);
+function dibujarTexto(ctx, texto, fuente, tamano, peso) {
+  ctx.font = fuenteCss(fuente, tamano, peso);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(texto, 0, 0);
@@ -475,6 +612,134 @@ function dibujarBateria(ctx, el) {
   }
 }
 
+/** Icono de ubicación, nombre, cuatro barras de señal y coordenadas (texto configurable). */
+function dibujarGps(ctx, el) {
+  const g = geometriaGps(ctx, el);
+  const t = g.t;
+  const x0 = -g.anchoLinea1 / 2;
+  const lineaSuperior = -t * 0.5;
+
+  const cx = x0 + g.pin / 2;
+  const cy = lineaSuperior - t * 0.12;
+  const r = t * 0.26;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 0.8, cy + r * 0.5);
+  ctx.lineTo(cx, cy + r * 2.2);
+  ctx.lineTo(cx + r * 0.8, cy + r * 0.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = `bold ${t * 0.85}px Arial, sans-serif`;
+  ctx.fillText('GPS', x0 + g.pin + g.hueco, lineaSuperior);
+
+  const inicioBarras = x0 + g.anchoLinea1 - g.barras;
+  const base = lineaSuperior + t * 0.4;
+  for (let i = 0; i < 4; i++) {
+    const altura = t * (0.3 + i * 0.2);
+    ctx.save();
+    if (i >= el.senal) ctx.globalAlpha *= 0.25;
+    ctx.fillRect(inicioBarras + i * t * 0.34, base - altura, t * 0.22, altura);
+    ctx.restore();
+  }
+
+  if (el.texto) {
+    ctx.textAlign = 'center';
+    ctx.font = fuenteCss('Arial', t * 0.8);
+    ctx.fillText(el.texto, 0, t * 0.85);
+  }
+}
+
+/** Reloj de arena: la arena cae según los segundos o según el llenado manual. */
+function dibujarArena(ctx, el, hora) {
+  const H = el.tamano;
+  const W = H * 0.62;
+  const mh = H / 2;
+  const mw = W / 2;
+  const f = fraccionArena(el, hora);
+  const grosor = Math.max(1.5, H * 0.035);
+
+  ctx.fillStyle = el.color;
+  for (const y of [-mh - 6, mh + 1]) {
+    ctx.beginPath();
+    rectanguloRedondeado(ctx, -mw - 4, y, W + 8, 5, 2);
+    ctx.fill();
+  }
+
+  const trianguloSuperior = () => {
+    ctx.beginPath();
+    ctx.moveTo(-mw, -mh);
+    ctx.lineTo(mw, -mh);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+  };
+  const trianguloInferior = () => {
+    ctx.beginPath();
+    ctx.moveTo(-mw, mh);
+    ctx.lineTo(mw, mh);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+  };
+
+  ctx.fillStyle = el.colorArena;
+  ctx.save();
+  trianguloSuperior();
+  ctx.clip();
+  ctx.fillRect(-mw, -(1 - f) * mh, W, (1 - f) * mh);
+  ctx.restore();
+
+  ctx.save();
+  trianguloInferior();
+  ctx.clip();
+  ctx.fillRect(-mw, mh - f * mh, W, f * mh);
+  ctx.restore();
+
+  if (el.automatico !== 'manual' && f > 0 && f < 1) {
+    ctx.fillRect(-grosor / 2, 0, grosor, mh - f * mh);
+  }
+
+  ctx.strokeStyle = el.color;
+  ctx.lineWidth = grosor;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-mw, -mh);
+  ctx.lineTo(mw, -mh);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(mw, mh);
+  ctx.lineTo(-mw, mh);
+  ctx.closePath();
+  ctx.stroke();
+}
+
+/** Anillo de progreso (track): pista de fondo, avance y etiqueta centrada. */
+function dibujarTrack(ctx, el) {
+  ctx.lineCap = 'round';
+  ctx.lineWidth = el.grosor;
+  ctx.strokeStyle = el.colorFondo;
+  ctx.beginPath();
+  ctx.arc(0, 0, el.radio, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (el.valor > 0) {
+    ctx.strokeStyle = el.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, el.radio, -Math.PI / 2, -Math.PI / 2 + (el.valor / 100) * Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (el.texto) {
+    ctx.fillStyle = el.color;
+    ctx.font = fuenteCss(el.fuente, el.tamano);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(el.texto, 0, 0);
+  }
+}
+
 function dibujarMarcadores(ctx, el) {
   const n = el.cantidad;
   for (let i = 0; i < n; i++) {
@@ -494,7 +759,7 @@ function dibujarMarcadores(ctx, el) {
       ctx.fillRect(-largo / 2, -Math.max(1, el.tamano * 0.25), largo, Math.max(1, el.tamano * 0.5));
       ctx.restore();
     } else {
-      // Números: solo en las horas completas (en 12 posiciones, todas).
+      // Números: solo en las horas completas.
       if ((i * 12) % n !== 0) continue;
       const k = ((i * 12) / n) % 12;
       const etiqueta = el.estilo === 'romanos' ? ROMANOS[k] : String(k === 0 ? 12 : k);
@@ -520,20 +785,53 @@ function dibujarManecilla(ctx, el) {
   ctx.fill();
 }
 
+/** Imagen con ajuste (contener, cubrir, estirar), zoom, desplazamiento, recorte, color y desenfoque. */
 function dibujarImagen(ctx, el) {
+  const W = el.ancho;
+  const H = el.alto;
   const img = obtenerImagen(el.src);
-  const w = el.ancho;
-  const h = el.alto;
-  if (img && img.complete && img.naturalWidth) {
-    ctx.drawImage(img, -w / 2, -h / 2, w, h);
-  } else {
+
+  if (!img || !img.complete || !img.naturalWidth) {
     ctx.save();
     ctx.setLineDash([6, 4]);
     ctx.strokeStyle = '#6b7280';
     ctx.lineWidth = 2;
-    ctx.strokeRect(-w / 2, -h / 2, w, h);
+    ctx.strokeRect(-W / 2, -H / 2, W, H);
     ctx.restore();
+    return;
   }
+
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  let dw;
+  let dh;
+  if (el.ajuste === 'estirar') {
+    dw = W;
+    dh = H;
+  } else {
+    const escala = el.ajuste === 'cubrir' ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
+    dw = iw * escala;
+    dh = ih * escala;
+  }
+  dw *= el.zoom;
+  dh *= el.zoom;
+
+  ctx.save();
+  ctx.beginPath();
+  if (el.recorte === 'circulo') {
+    ctx.arc(0, 0, Math.min(W, H) / 2, 0, Math.PI * 2);
+  } else if (el.recorte === 'redondeado') {
+    rectanguloRedondeado(ctx, -W / 2, -H / 2, W, H, Math.min(W, H) * 0.22);
+  } else {
+    ctx.rect(-W / 2, -H / 2, W, H);
+  }
+  ctx.clip();
+
+  if ('filter' in ctx) {
+    ctx.filter = `brightness(${el.brillo}%) contrast(${el.contraste}%) saturate(${el.saturacion}%) blur(${el.desenfoque}px)`;
+  }
+  ctx.drawImage(img, el.despX - dw / 2, el.despY - dh / 2, dw, dh);
+  ctx.restore();
 }
 
 /** Dibuja un elemento en coordenadas del diseño, aplicando su posición, rotación, escala y opacidad. */
@@ -548,14 +846,30 @@ export function dibujarElemento(ctx, el, hora = HORA_FIJA) {
   ctx.fillStyle = el.color;
   ctx.strokeStyle = el.color;
 
+  const esTexto = el.tipo === 'texto' || el.tipo === 'hora_digital' || el.tipo === 'fecha';
+  if (esTexto && el.sombra === 'si') {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+    ctx.shadowBlur = Math.max(2, el.tamano * 0.18);
+    ctx.shadowOffsetY = Math.max(1, el.tamano * 0.06);
+  }
+
   switch (el.tipo) {
     case 'texto':
     case 'hora_digital':
     case 'fecha':
-      dibujarTexto(ctx, contenidoTexto(el, hora), el.fuente, el.tamano);
+      dibujarTexto(ctx, contenidoTexto(el, hora), el.fuente, el.tamano, el.peso);
       break;
     case 'bateria':
       dibujarBateria(ctx, el);
+      break;
+    case 'gps':
+      dibujarGps(ctx, el);
+      break;
+    case 'arena':
+      dibujarArena(ctx, el, hora);
+      break;
+    case 'track':
+      dibujarTrack(ctx, el);
       break;
     case 'marcadores':
       dibujarMarcadores(ctx, el);

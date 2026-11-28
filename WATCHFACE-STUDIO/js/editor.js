@@ -1,6 +1,7 @@
-// Diseñador visual: escenario y arrastre, capas, propiedades, historial, guardado y exportación.
+// Diseñador visual: escenario y arrastre, capas, barra contextual, propiedades,
+// historial (deshacer/rehacer), guardado y exportación.
 import { cargarDatos, escapar, mostrarAviso } from './app.js';
-import { obtenerHora, renderizarDiseno, generarPng } from './reloj.js';
+import { obtenerHora, renderizarDiseno, generarPng, generarPresentacion } from './reloj.js';
 import {
   FUENTES_BASE, ETIQUETAS_TIPO, alCargarRecurso, camposDe, clonarElemento,
   crearDisenoNuevo, crearElemento, puntoEnElemento,
@@ -18,6 +19,17 @@ const LIMITE_HISTORIAL = 50;
 const UMBRAL_IMAN = 4;
 const ZOOM = { min: 0.5, max: 2, paso: 0.25 };
 const LIMITE_FUENTES = 10;
+
+/** Campos que aparecen en la barra contextual, en el orden en que se muestran. */
+const CAMPOS_RAPIDOS = {
+  texto: ['texto', 'fuente', 'tamano', 'peso', 'sombra', 'color'],
+  hora_digital: ['fuente', 'tamano', 'peso', 'sombra', 'color'],
+  fecha: ['fuente', 'tamano', 'peso', 'sombra', 'color'],
+  gps: ['texto', 'senal', 'tamano', 'color'],
+  track: ['valor', 'texto', 'color', 'colorFondo'],
+  arena: ['automatico', 'llenado', 'color', 'colorArena'],
+  imagen: ['ajuste', 'recorte', 'zoom', 'brillo', 'contraste', 'saturacion'],
+};
 
 const ui = {};
 const estado = {
@@ -125,6 +137,8 @@ function enlazarReferencias() {
     zoomAjustar: id('#zoom-ajustar'),
     zoomEtiqueta: id('#zoom-etiqueta'),
     vista: id('#vista'),
+    btnAyuda: id('#btn-ayuda'),
+    ayuda: id('#dialogo-ayuda'),
     entradaImagen: id('#entrada-imagen'),
     entradaFuente: id('#entrada-fuente'),
     nombre: id('#nombre-diseno'),
@@ -132,19 +146,24 @@ function enlazarReferencias() {
     guardar: id('#btn-guardar'),
     exportarJson: id('#btn-exportar-json'),
     exportarPng: id('#btn-exportar-png'),
+    exportarPresentacion: id('#btn-exportar-presentacion'),
     recortar: id('#recortar'),
     fondoTipo: id('#fondo-tipo'),
     fondoColor: id('#fondo-color'),
     fondoColor2: id('#fondo-color2'),
     fondoAngulo: id('#fondo-angulo'),
     listaCapas: id('#lista-capas'),
+    barraContextual: id('#barra-contextual'),
+    tituloContextual: id('#titulo-contextual'),
+    camposContextuales: id('#campos-contextuales'),
     tituloPropiedades: id('#titulo-propiedades'),
     sinSeleccion: id('#sin-seleccion'),
     propiedades: id('#propiedades'),
     accionesElemento: id('#acciones-elemento'),
     duplicar: id('#btn-duplicar'),
     eliminar: id('#btn-eliminar'),
-    estado: id('#estado-editor'),
+    indicador: id('#indicador-guardado'),
+    estadoTexto: id('#texto-estado'),
   });
 }
 
@@ -165,11 +184,13 @@ function enlazarEventos() {
   ui.zoomMas.addEventListener('click', () => cambiarZoom(ZOOM.paso));
   ui.zoomAjustar.addEventListener('click', ajustarPantalla);
   ui.vista.addEventListener('change', cambiarVista);
+  ui.btnAyuda.addEventListener('click', abrirAyuda);
 
   ui.lienzo.addEventListener('pointerdown', alPresionar);
   ui.lienzo.addEventListener('pointermove', alMover);
   ui.lienzo.addEventListener('pointerup', alSoltar);
   ui.lienzo.addEventListener('pointercancel', alSoltar);
+  ui.lienzo.addEventListener('dblclick', alDobleClic);
   document.addEventListener('keydown', alTeclear);
 
   ui.nombre.addEventListener('input', () => {
@@ -177,6 +198,7 @@ function enlazarEventos() {
     if (!nombre || nombre === estado.diseno.nombre) return;
     registrarCambio('nombre-diseno');
     estado.diseno.nombre = nombre.slice(0, 80);
+    actualizarEstado();
   });
 
   [ui.fondoTipo, ui.fondoColor, ui.fondoColor2, ui.fondoAngulo].forEach((control) => {
@@ -189,6 +211,7 @@ function enlazarEventos() {
   ui.guardar.addEventListener('click', guardar);
   ui.exportarJson.addEventListener('click', exportarJson);
   ui.exportarPng.addEventListener('click', exportarPng);
+  ui.exportarPresentacion.addEventListener('click', exportarPresentacion);
 
   window.addEventListener('beforeunload', (evento) => {
     if (!estado.sinGuardar) return;
@@ -299,7 +322,7 @@ function rehacer() {
 }
 
 // ---------------------------------------------------------------------------
-// Selección y arrastre en el lienzo
+// Selección, arrastre y edición directa en el lienzo
 // ---------------------------------------------------------------------------
 
 function puntoEnDiseno(evento) {
@@ -324,6 +347,8 @@ function seleccionar(id) {
   estado.seleccion = id;
   actualizarCapas();
   actualizarPropiedades();
+  actualizarBarraContextual();
+  actualizarEstado();
   render();
 }
 
@@ -376,10 +401,26 @@ function alSoltar() {
   estado.guias = { x: false, y: false };
   if (arrastre.movido) {
     guardarPuntoHistorial(arrastre.antes);
-    actualizarPropiedades();
+    sincronizarControles(seleccionado());
     actualizarEstado();
   }
   render();
+}
+
+/** Doble clic sobre un elemento: selecciona y lleva el foco a su contenido para editarlo. */
+function alDobleClic(evento) {
+  const el = elementoEn(puntoEnDiseno(evento));
+  if (!el) return;
+  seleccionar(el.id);
+  enfocarEdicionRapida();
+}
+
+function enfocarEdicionRapida() {
+  const control = ui.camposContextuales.querySelector('[data-campo="texto"]')
+    ?? ui.camposContextuales.querySelector('input, select');
+  if (!control) return;
+  control.focus();
+  if (typeof control.select === 'function') control.select();
 }
 
 // ---------------------------------------------------------------------------
@@ -392,7 +433,6 @@ function agregarElemento(tipo, datos = {}) {
   const elemento = crearElemento(tipo, { ancho, alto }, datos);
   estado.diseno.elementos.push(elemento);
   seleccionar(elemento.id);
-  actualizarEstado();
 }
 
 function eliminarSeleccion() {
@@ -401,7 +441,6 @@ function eliminarSeleccion() {
   registrarCambio(null);
   estado.diseno.elementos = estado.diseno.elementos.filter((e) => e.id !== el.id);
   seleccionar(null);
-  actualizarEstado();
 }
 
 function duplicarSeleccion() {
@@ -413,7 +452,6 @@ function duplicarSeleccion() {
   const indice = estado.diseno.elementos.findIndex((e) => e.id === el.id);
   estado.diseno.elementos.splice(indice + 1, 0, copia);
   seleccionar(copia.id);
-  actualizarEstado();
 }
 
 function moverCapa(id, direccion) {
@@ -448,7 +486,7 @@ function moverSeleccion(tecla, paso) {
   registrarCambio(`mover:${el.id}`);
   el.x = x;
   el.y = y;
-  actualizarPropiedades();
+  sincronizarControles(el);
   render();
 }
 
@@ -467,7 +505,7 @@ async function alSubirImagen(evento) {
       alto: Math.round(alto * escala),
       nombre: archivo.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Imagen',
     });
-    mostrarAviso('Imagen agregada. Arrástrala para colocarla.');
+    mostrarAviso('Imagen agregada. Ajústala desde la barra superior o arrástrala.');
   } catch (error) {
     mostrarAviso(error.message, 'error');
   }
@@ -479,10 +517,11 @@ async function alSubirFuente(evento) {
   if (!archivo) return;
   try {
     await validarFuente(archivo);
-    if (estado.diseno.fuentes.length >= LIMITE_FUENTES && !estado.diseno.fuentes.some((f) => f.nombre === nombreFuenteDesdeArchivo(archivo.name))) {
+    const nombre = nombreFuenteDesdeArchivo(archivo.name);
+    const yaExiste = estado.diseno.fuentes.some((f) => f.nombre === nombre);
+    if (!yaExiste && estado.diseno.fuentes.length >= LIMITE_FUENTES) {
       throw new Error(`Un diseño admite hasta ${LIMITE_FUENTES} tipografías propias.`);
     }
-    const nombre = nombreFuenteDesdeArchivo(archivo.name);
     const dataURL = await leerComoDataUrl(archivo);
     await registrarFuente(nombre, dataURL);
     estado.fuentesRegistradas.add(nombre);
@@ -493,6 +532,7 @@ async function alSubirFuente(evento) {
       { nombre, dataURL },
     ];
     actualizarPropiedades();
+    actualizarBarraContextual();
     render();
     mostrarAviso(`Tipografía "${nombre}" disponible en los elementos de texto.`);
   } catch (error) {
@@ -501,7 +541,7 @@ async function alSubirFuente(evento) {
 }
 
 // ---------------------------------------------------------------------------
-// Paneles: diseño, fondo, capas y propiedades
+// Paneles: diseño, fondo, capas, barra contextual y propiedades
 // ---------------------------------------------------------------------------
 
 function actualizarTodo() {
@@ -509,6 +549,7 @@ function actualizarTodo() {
   actualizarFondo();
   actualizarCapas();
   actualizarPropiedades();
+  actualizarBarraContextual();
   actualizarEstado();
   ajustarLienzo();
   render();
@@ -560,8 +601,8 @@ function actualizarCapas() {
         <div class="capa-acciones">
           <button type="button" class="btn btn-pequeno" data-accion="visible">${el.visible ? 'Ocultar' : 'Mostrar'}</button>
           <button type="button" class="btn btn-pequeno" data-accion="bloquear">${el.bloqueado ? 'Desbloquear' : 'Bloquear'}</button>
-          <button type="button" class="btn btn-pequeno" data-accion="subir" aria-label="Subir capa">↑</button>
-          <button type="button" class="btn btn-pequeno" data-accion="bajar" aria-label="Bajar capa">↓</button>
+          <button type="button" class="btn btn-pequeno" data-accion="subir" aria-label="Subir capa" title="Subir capa">↑</button>
+          <button type="button" class="btn btn-pequeno" data-accion="bajar" aria-label="Bajar capa" title="Bajar capa">↓</button>
         </div>
       </li>`;
   }).join('');
@@ -581,6 +622,25 @@ function alPulsarCapa(evento) {
   }
 }
 
+/** Barra superior con los campos más usados del elemento seleccionado (texto, color, imagen...). */
+function actualizarBarraContextual() {
+  const el = seleccionado();
+  const claves = el ? (CAMPOS_RAPIDOS[el.tipo] ?? []) : [];
+  if (!el || !claves.length) {
+    ui.barraContextual.hidden = true;
+    ui.camposContextuales.innerHTML = '';
+    return;
+  }
+  const definiciones = camposDe(el, fuentesDisponibles());
+  ui.tituloContextual.textContent = ETIQUETAS_TIPO[el.tipo];
+  ui.camposContextuales.innerHTML = '';
+  for (const clave of claves) {
+    const campo = definiciones.find((c) => c.clave === clave);
+    if (campo) ui.camposContextuales.appendChild(crearCampo(campo, el[clave], true));
+  }
+  ui.barraContextual.hidden = false;
+}
+
 function actualizarPropiedades() {
   const el = seleccionado();
   ui.propiedades.innerHTML = '';
@@ -596,9 +656,9 @@ function actualizarPropiedades() {
   }
 }
 
-function crearCampo(campo, valor) {
+function crearCampo(campo, valor, compacto = false) {
   const etiqueta = document.createElement('label');
-  etiqueta.className = 'campo';
+  etiqueta.className = compacto ? 'campo campo-compacto' : 'campo';
   const titulo = document.createElement('span');
   titulo.textContent = campo.tipo === 'rango' ? `${campo.etiqueta}: ${valor}` : campo.etiqueta;
 
@@ -625,18 +685,35 @@ function crearCampo(campo, valor) {
     control.value = String(valor);
   }
 
-  control.dataset.clave = campo.clave;
-  control.dataset.tipo = campo.tipo;
+  control.dataset.campo = campo.clave;
+  control.dataset.etiqueta = campo.etiqueta;
+  control.title = campo.etiqueta;
   control.addEventListener('input', alEditarCampo);
   etiqueta.append(titulo, control);
   return etiqueta;
 }
 
+/** Actualiza los controles visibles (propiedades y barra) sin reconstruirlos, salvo el que tiene el foco. */
+function sincronizarControles(el) {
+  if (!el) return;
+  document.querySelectorAll('[data-campo]').forEach((control) => {
+    const clave = control.dataset.campo;
+    if (control === document.activeElement || !(clave in el)) return;
+    const valor = String(el[clave]);
+    if (control.value !== valor) control.value = valor;
+    if (control.type === 'range') {
+      const titulo = control.closest('label')?.querySelector('span');
+      if (titulo) titulo.textContent = `${control.dataset.etiqueta}: ${valor}`;
+    }
+  });
+}
+
 function alEditarCampo(evento) {
   const el = seleccionado();
-  if (!el) return;
   const control = evento.target;
-  const campo = camposDe(el, fuentesDisponibles()).find((c) => c.clave === control.dataset.clave);
+  const clave = control.dataset.campo;
+  if (!el || !clave) return;
+  const campo = camposDe(el, fuentesDisponibles()).find((c) => c.clave === clave);
   if (!campo) return;
 
   let valor;
@@ -647,25 +724,23 @@ function alEditarCampo(evento) {
     valor = clamp(n, campo.min, campo.max);
   } else {
     valor = control.value;
-    if (campo.clave === 'nombre' && !valor.trim()) return;
+    if (clave === 'nombre' && !valor.trim()) return;
   }
-  if (el[campo.clave] === valor) return;
+  if (el[clave] === valor) return;
 
-  registrarCambio(`${el.id}:${campo.clave}`);
-  el[campo.clave] = valor;
-
-  if (campo.clave === 'nombre') actualizarCapas();
-  if (campo.tipo === 'rango') {
-    const titulo = control.closest('label').querySelector('span');
-    titulo.textContent = `${campo.etiqueta}: ${valor}`;
-  }
+  registrarCambio(`${el.id}:${clave}`);
+  el[clave] = valor;
+  if (clave === 'nombre') actualizarCapas();
+  sincronizarControles(el);
   render();
 }
 
 function actualizarEstado() {
   const cantidad = estado.diseno.elementos.length;
-  const situacion = estado.sinGuardar ? 'cambios sin guardar' : 'guardado';
-  ui.estado.textContent = `${cantidad} ${cantidad === 1 ? 'elemento' : 'elementos'} · ${situacion}`;
+  const { ancho, alto } = estado.diseno;
+  ui.indicador.classList.toggle('sin-guardar', estado.sinGuardar);
+  ui.estadoTexto.textContent = `${cantidad} ${cantidad === 1 ? 'elemento' : 'elementos'} · `
+    + `${estado.sinGuardar ? 'cambios sin guardar' : 'guardado'} · ${ancho} × ${alto} px`;
   ui.deshacer.disabled = !estado.historial.length;
   ui.rehacer.disabled = !estado.futuro.length;
   ui.duplicar.disabled = !seleccionado();
@@ -673,8 +748,12 @@ function actualizarEstado() {
 }
 
 // ---------------------------------------------------------------------------
-// Teclado
+// Teclado y ayuda
 // ---------------------------------------------------------------------------
+
+function abrirAyuda() {
+  if (typeof ui.ayuda?.showModal === 'function') ui.ayuda.showModal();
+}
 
 function alTeclear(evento) {
   if (!estado.diseno) return;
@@ -689,6 +768,8 @@ function alTeclear(evento) {
   else if (ctrl && tecla === 's') guardar();
   else if (evento.key === 'Delete' || evento.key === 'Backspace') eliminarSeleccion();
   else if (evento.key === 'Escape') seleccionar(null);
+  else if (evento.key === 'F2') enfocarEdicionRapida();
+  else if (evento.key === '?') abrirAyuda();
   else if (evento.key.startsWith('Arrow')) moverSeleccion(evento.key, evento.shiftKey ? 10 : 1);
   else return;
 
@@ -732,6 +813,24 @@ async function exportarPng() {
     mostrarAviso(`No se pudo exportar la imagen: ${error.message}`, 'error');
   } finally {
     ui.exportarPng.disabled = false;
+  }
+}
+
+async function exportarPresentacion() {
+  ui.exportarPresentacion.disabled = true;
+  try {
+    const tipo = estado.tipos.find((t) => t.id === estado.diseno.tipo);
+    const blob = await generarPresentacion(estado.diseno, {
+      tamano: 1200,
+      hora: horaVista(),
+      subtitulo: `${tipo?.nombre ?? 'Personalizado'} · ${estado.diseno.ancho} × ${estado.diseno.alto} px`,
+    });
+    descargarArchivo(blob, `${nombreArchivo(estado.diseno.nombre)}-presentacion.png`);
+    mostrarAviso('Imagen de presentación exportada.');
+  } catch (error) {
+    mostrarAviso(`No se pudo crear la presentación: ${error.message}`, 'error');
+  } finally {
+    ui.exportarPresentacion.disabled = false;
   }
 }
 
