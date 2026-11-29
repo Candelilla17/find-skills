@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WatchFace Studio</string>
+    <string name="nombre_esfera">WatchFace Studio</string>
+    <string name="descripcion_esfera">Esfera creada en WatchFace Studio</string>
+    <string name="reloj_sin_diseno">Esfera lista. Envía un diseño desde la app del teléfono.</string>
+</resources>

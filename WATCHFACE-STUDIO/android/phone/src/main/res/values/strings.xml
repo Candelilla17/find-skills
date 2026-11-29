@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WatchFace Studio</string>
+    <string name="titulo">Enviar esfera al reloj</string>
+    <string name="explicacion">Abre un diseño exportado desde la web (archivo .json) o pega el código WFS1 y envíalo al reloj.</string>
+    <string name="abrir_archivo">Abrir archivo .json</string>
+    <string name="pegar_codigo">Código WFS1 (pégalo aquí)</string>
+    <string name="usar_codigo">Usar código</string>
+    <string name="sin_diseno">Todavía no hay ningún diseño cargado.</string>
+    <string name="enviar">Enviar al reloj</string>
+    <string name="instrucciones">Cómo instalar la esfera en el reloj</string>
+    <string name="cerrar">Entendido</string>
+    <string name="titulo_instrucciones">Instalar en el reloj</string>
+    <string name="texto_instrucciones">Android no permite que una app del teléfono instale otra app en el reloj por sí sola. Hay que hacerlo una vez:\n\n1. Instala la app del reloj (WatchFace Studio para Wear OS). Opciones:\n   • Google Play en el teléfono: desde la tienda de apps del reloj, si la app está publicada o en pruebas internas.\n   • Sin tienda: con el reloj en modo depuración (ADB por Wi-Fi) y un ordenador, ejecuta: adb connect IP:PUERTO y luego adb install watchfacestudio-reloj.apk\n\n2. Abre WatchFace Studio en el reloj una vez.\n\n3. Vuelve aquí, carga el diseño y pulsa Enviar al reloj.\n\n4. En el reloj, mantén pulsada la esfera actual y elige WatchFace Studio.</string>
+</resources>
