@@ -1,0 +1,15 @@
+{
+  "name": "academia-appdeploy-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:backend": "tsx --tsconfig tsconfig.json test-backend.ts",
+    "check": "tsc -p tsconfig.check.json",
+    "build:local": "vite build --config vite.local.config.ts",
+    "serve": "tsx --tsconfig tsconfig.json serve.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

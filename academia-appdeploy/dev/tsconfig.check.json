@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@appdeploy/client": ["./shims/appdeploy-client.ts"] }
+  },
+  "include": ["../src"]
+}

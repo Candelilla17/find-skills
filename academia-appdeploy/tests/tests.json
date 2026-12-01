@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Entrar por enlace sin contraseña y culminar una unidad",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "student access by link without password",
+      "unit completion with points",
+      "progress persistence after reload"
+    ],
+    "description": "Verifica que un estudiante entra con solo su nombre, culmina una unidad y el avance sigue visible tras recargar la página.",
+    "steps": [
+      "Open the class entry page without signing in",
+      "Confirm there is no password field",
+      "Type 'Ana Pérez' in the name field and press 'Entrar a la clase'",
+      "Open 'Módulos' and open 'Módulo 1 · Legislación Ambiental'",
+      "Press 'Marcar como culminada' on the first unit",
+      "Refresh the page"
+    ],
+    "expected": "The first unit still shows 'Unidad culminada' after the refresh and the header shows 10 pts."
+  },
+  {
+    "name": "Módulo 2 permanece bloqueado hasta aprobar el Módulo 1",
+    "viewport": "mobile",
+    "covers": [
+      "sequential module unlocking",
+      "server-side quiz grading",
+      "quiz gated by completed units"
+    ],
+    "description": "Verifica que el segundo módulo se bloquea, que la evaluación exige culminar las unidades y que aprobar el primero lo habilita.",
+    "steps": [
+      "Enter the class with the name 'Luis Ortega'",
+      "Open 'Módulos' and confirm 'Módulo 2 · bloqueado' is shown",
+      "Open 'Módulo 1', check that the evaluation says to complete the units",
+      "Press 'Marcar como culminada' on all four units",
+      "Answer the five questions with the correct options and press 'Enviar evaluación'",
+      "Open 'Módulos' again"
+    ],
+    "expected": "The result shows 'Aprobada' with 100/100 and 'Módulo 2' is no longer locked."
+  },
+  {
+    "name": "Administrador ve la actividad de un estudiante en tiempo real",
+    "viewport": "desktop",
+    "covers": [
+      "admin sign-in with owner role",
+      "realtime admin dashboard",
+      "live activity feed",
+      "student presence"
+    ],
+    "description": "Actor A (propietario) mira el centro de mando mientras Actor B (estudiante) guarda una reflexión; la actividad aparece sin recargar.",
+    "setup": [
+      "Actor B enters the class as 'María Gómez'"
+    ],
+    "steps": [
+      "Actor A opens '#/admin' and presses 'Iniciar sesión' with the owner account",
+      "Actor A confirms the table lists 'María Gómez' with the status 'En línea'",
+      "Actor B opens 'Módulo 2', writes a reflection in the first unit and presses 'Guardar reflexión'",
+      "Actor A keeps the 'Centro de mando' page open without reloading"
+    ],
+    "expected": "Actor A sees 'envió una reflexión' in 'Actividad en vivo' and the 'En vivo' indicator stays active."
+  },
+  {
+    "name": "Chat en vivo entre estudiantes y administración",
+    "viewport": "desktop",
+    "covers": [
+      "student chat section",
+      "admin chat section",
+      "realtime chat delivery in both directions"
+    ],
+    "description": "Actor B (estudiante) queda en el chat; Actor A (administración) publica un anuncio y B lo recibe sin recargar. Luego B responde y A lo ve en vivo.",
+    "setup": [
+      "Actor B enters the class as 'Carlos Ruiz'"
+    ],
+    "steps": [
+      "Actor B opens 'Chat de la clase' and keeps the page open",
+      "Actor A opens '#/admin/chat' with the owner account and writes 'Revisen el Módulo 2' then presses 'Enviar'",
+      "Actor B waits without reloading",
+      "Actor B writes 'Recibido, gracias' and presses 'Enviar'",
+      "Actor A keeps the chat page open without reloading"
+    ],
+    "expected": "Both actors see both messages in the chat; the administration message is labeled 'Administración'."
+  },
+  {
+    "name": "Visitantes no acceden al centro de mando ni al chat sin ingresar",
+    "viewport": "mobile",
+    "covers": [
+      "admin route guard for anonymous visitors",
+      "student route guard without session",
+      "name validation on entry"
+    ],
+    "description": "Un visitante sin sesión no ve datos de estudiantes ni el chat; el nombre demasiado corto no permite entrar.",
+    "steps": [
+      "Open '#/admin' without signing in",
+      "Confirm the page says 'Acceso restringido' and shows no student names",
+      "Open '#/clase/chat' in a new session",
+      "Confirm the entry page appears and the 'Entrar a la clase' button is disabled with the name 'A'"
+    ],
+    "expected": "No student data or chat messages are visible to the visitor, and the entry button stays disabled for a one-letter name."
+  }
+]
