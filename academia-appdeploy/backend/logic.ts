@@ -78,12 +78,19 @@ export function applyReflection(p: ProgressRecord, mod: ModuleDef, unit: number,
   };
 }
 
+/** Intentos calificados por evaluación. La respuesta solo informa la nota y el estado, nunca la clave. */
+export const MAX_QUIZ_ATTEMPTS = 3;
+
 export type QuizOutcome = {
   score: number;
   passed: boolean;
   unitsComplete: boolean;
-  results: { correct: boolean; correctIndex: number }[];
+  intentosRestantes: number;
 };
+
+export function quizAttemptsUsed(p: ProgressRecord, mod: ModuleDef): number {
+  return p.quiz[String(mod.id)]?.attempts ?? 0;
+}
 
 export function applyQuiz(
   p: ProgressRecord,
@@ -92,8 +99,7 @@ export function applyQuiz(
   passMark: number,
   now: number,
 ): { progress: ProgressRecord; outcome: QuizOutcome; pointsDelta: number } {
-  const results = mod.quiz.map((q, i) => ({ correct: answers[i] === q.answer, correctIndex: q.answer }));
-  const correct = results.filter((r) => r.correct).length;
+  const correct = mod.quiz.filter((q, i) => answers[i] === q.answer).length;
   const score = Math.round((correct / mod.quiz.length) * 100);
   const unitsComplete = allUnitsDone(p, mod);
   const passed = score >= passMark && unitsComplete;
@@ -108,7 +114,7 @@ export function applyQuiz(
   const pointsDelta = newlyPassed ? POINTS.quizPass : 0;
   return {
     progress: { ...p, quiz, points: p.points + pointsDelta, updatedAt: now },
-    outcome: { score, passed, unitsComplete, results },
+    outcome: { score, passed, unitsComplete, intentosRestantes: Math.max(0, MAX_QUIZ_ATTEMPTS - (prev.attempts + 1)) },
     pointsDelta,
   };
 }

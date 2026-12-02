@@ -5,6 +5,8 @@ import { extraRoutes } from './extra-routes';
 import { addSubscription, notifySubscribers, removeSubscriptions } from './realtime-subscribers';
 import {
   applyQuiz,
+  MAX_QUIZ_ATTEMPTS,
+  quizAttemptsUsed,
   applyReflection,
   applySimStep,
   applyUnit,
@@ -37,7 +39,10 @@ const CHAT_KEY = 'chat:general';
 const ADMIN_KEY = 'admin:dashboard';
 const FORO_KEY = 'foro:general';
 const CALENDARIO_KEY = 'calendario:general';
-const PUBLIC_SUBSCRIPTIONS = new Set([CHAT_KEY, FORO_KEY, CALENDARIO_KEY]);
+/* Estudiantes: solo canales de la clase, siempre con su identificador validado. */
+const STUDENT_CHANNELS = new Set([CHAT_KEY, FORO_KEY, CALENDARIO_KEY]);
+/* Administración: canales de la clase más el panel de control. */
+const ADMIN_CHANNELS = new Set([CHAT_KEY, FORO_KEY, CALENDARIO_KEY, ADMIN_KEY]);
 const PING_THROTTLE_MS = 20_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -53,7 +58,7 @@ async function findStudent(id: string | undefined): Promise<StudentRecord | null
 
 function publicContent(config: CourseConfig) {
   return {
-    course: { name: config.courseName, duration: config.duration, passMark: config.passMark, simPass: SIM_PASS },
+    course: { name: config.courseName, duration: config.duration, passMark: config.passMark, simPass: SIM_PASS, maxAttempts: MAX_QUIZ_ATTEMPTS },
     welcome: WELCOME,
     modules: MODULES.map((m) => ({
       id: m.id,
@@ -201,6 +206,10 @@ const coreRoutes: RouterRoutes = {
         answers.every((a, i) => isInt(a, 0, mod.quiz[i].options.length - 1));
       if (!valid) return error('Responda todas las preguntas antes de enviar la evaluación.', 400);
 
+      if (quizAttemptsUsed(progress, mod) >= MAX_QUIZ_ATTEMPTS) {
+        return error('Ya no quedan intentos para esta evaluación.', 403);
+      }
+
       const config = await getConfig();
       const { progress: next, outcome, pointsDelta } = applyQuiz(progress, mod, answers as number[], config.passMark, Date.now());
       await saveProgress(student.id, next);
@@ -267,20 +276,27 @@ const coreRoutes: RouterRoutes = {
   ],
 
   /* ---------- Suscripciones en tiempo real ---------- */
-  'POST /api/subscriptions': [
-    async ({ body }) => {
+  /* Un estudiante solo se suscribe con su identificador válido; la ruta pública ya no existe.
+   * Así el contenido del chat y del foro no llega a visitantes ni a conexiones sin inscripción. */
+  'POST /api/clase/:id/suscripciones': [
+    async ({ params, body }) => {
+      const student = await findStudent(params.id);
+      if (!student) return error('Ingrese a la clase para recibir actualizaciones.', 403);
       const sub = parseSubscription(body);
       if (!sub) return error('Datos de suscripción incompletos.', 400);
-      if (!PUBLIC_SUBSCRIPTIONS.has(`${sub.entity_type}:${sub.entity_id}`)) return error('Suscripción no permitida.', 403);
+      if (!STUDENT_CHANNELS.has(`${sub.entity_type}:${sub.entity_id}`)) return error('Canal no permitido.', 403);
       await addSubscription(sub.entity_type, sub.entity_id, sub.connection_id);
       return json({ ok: true });
     },
   ],
 
-  'POST /api/subscriptions/remove': [
-    async ({ body }) => {
+  'POST /api/clase/:id/suscripciones/quitar': [
+    async ({ params, body }) => {
+      const student = await findStudent(params.id);
+      if (!student) return error('Ingrese a la clase para recibir actualizaciones.', 403);
       const sub = parseSubscription(body);
       if (!sub) return error('Datos de suscripción incompletos.', 400);
+      if (!STUDENT_CHANNELS.has(`${sub.entity_type}:${sub.entity_id}`)) return error('Canal no permitido.', 403);
       await removeSubscriptions(sub.entity_type, sub.entity_id, sub.connection_id);
       return json({ ok: true });
     },
@@ -290,7 +306,8 @@ const coreRoutes: RouterRoutes = {
     ...ADMIN_GUARD,
     async ({ body }) => {
       const sub = parseSubscription(body);
-      if (!sub || `${sub.entity_type}:${sub.entity_id}` !== ADMIN_KEY) return error('Suscripción no válida.', 400);
+      if (!sub) return error('Datos de suscripción incompletos.', 400);
+      if (!ADMIN_CHANNELS.has(`${sub.entity_type}:${sub.entity_id}`)) return error('Canal no permitido.', 403);
       await addSubscription(sub.entity_type, sub.entity_id, sub.connection_id);
       return json({ ok: true });
     },
@@ -301,6 +318,7 @@ const coreRoutes: RouterRoutes = {
     async ({ body }) => {
       const sub = parseSubscription(body);
       if (!sub) return error('Datos de suscripción incompletos.', 400);
+      if (!ADMIN_CHANNELS.has(`${sub.entity_type}:${sub.entity_id}`)) return error('Canal no permitido.', 403);
       await removeSubscriptions(sub.entity_type, sub.entity_id, sub.connection_id);
       return json({ ok: true });
     },

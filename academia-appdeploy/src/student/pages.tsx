@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Crosshair, Lock, MessageSquare, RotateCcw, Trophy, XCircle } from 'lucide-react';
-import { Api, errorMessage } from '../lib/api';
+import { Api, canalEstudiante, errorMessage } from '../lib/api';
 import { IMG } from '../lib/assets';
 import { useChat } from '../lib/useChat';
 import ChatPanel from '../components/ChatPanel';
@@ -215,6 +215,8 @@ export function ModuloPage({ moduleId }: { moduleId: number }) {
         passMark={content.course.passMark}
         bestScore={view.progress.quiz[String(mod.id)]?.best ?? null}
         passed={row.quizPassed}
+        attemptsLeft={Math.max(0, content.course.maxAttempts - (view.progress.quiz[String(mod.id)]?.attempts ?? 0))}
+        maxAttempts={content.course.maxAttempts}
         onView={setView}
         notify={notify}
       />
@@ -323,6 +325,8 @@ function QuizCard({
   passMark,
   bestScore,
   passed,
+  attemptsLeft,
+  maxAttempts,
   onView,
   notify,
 }: {
@@ -332,11 +336,13 @@ function QuizCard({
   passMark: number;
   bestScore: number | null;
   passed: boolean;
+  attemptsLeft: number;
+  maxAttempts: number;
   onView: (v: StudentView) => void;
   notify: (m: string, k?: 'ok' | 'error') => void;
 }) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => mod.quiz.map(() => null));
-  const [result, setResult] = useState<{ score: number; passed: boolean; results: { correct: boolean; correctIndex: number }[] } | null>(null);
+  const [result, setResult] = useState<{ score: number; passed: boolean; intentosRestantes: number } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -351,7 +357,7 @@ function QuizCard({
     try {
       const res = await Api.evaluacion(studentId, mod.id, answers as number[]);
       onView(res);
-      setResult({ score: res.outcome.score, passed: res.outcome.passed, results: res.outcome.results });
+      setResult({ score: res.outcome.score, passed: res.outcome.passed, intentosRestantes: res.outcome.intentosRestantes });
       if (res.outcome.passed) {
         notify(`Módulo ${mod.id} culminado`, 'ok');
       } else {
@@ -394,7 +400,6 @@ function QuizCard({
 
       <form onSubmit={submit}>
         {mod.quiz.map((item, i) => {
-          const r = result?.results[i];
           return (
             <fieldset key={item.q} className="question">
               <legend>
@@ -402,10 +407,8 @@ function QuizCard({
               </legend>
               {item.options.map((opt, o) => {
                 const picked = answers[i] === o;
-                const correct = r !== undefined && o === r.correctIndex;
-                const wrong = r !== undefined && picked && !r.correct;
                 return (
-                  <label key={opt} className={`option ${picked ? 'picked' : ''} ${correct ? 'correct' : ''} ${wrong ? 'wrong' : ''}`}>
+                  <label key={opt} className={`option ${picked ? 'picked' : ''}`}>
                     <input
                       type="radio"
                       name={`q-${mod.id}-${i}`}
@@ -424,20 +427,28 @@ function QuizCard({
         {error && <p className="notice-error" role="alert">{error}</p>}
 
         {result === null ? (
-          <button type="submit" className="btn-neon" disabled={busy}>
-            {busy ? 'Calificando…' : 'Enviar evaluación'}
-          </button>
+          <>
+            <p className="muted small">Intentos disponibles: {attemptsLeft} de {maxAttempts}.</p>
+            <button type="submit" className="btn-neon" disabled={busy || attemptsLeft <= 0}>
+              {busy ? 'Calificando…' : attemptsLeft <= 0 ? 'Sin intentos disponibles' : 'Enviar evaluación'}
+            </button>
+          </>
         ) : (
           <div className={`result ${result.passed ? 'ok' : 'bad'}`} role="status">
             <strong>Puntaje: {result.score}/100</strong>
             <span>
               {result.passed
                 ? 'Aprobada. Ha culminado este módulo.'
-                : `No alcanzó la nota mínima de ${passMark}. Revise los contenidos y vuelva a intentarlo.`}
+                : `No alcanzó la nota mínima de ${passMark}. Revise los contenidos antes del siguiente intento.`}
             </span>
-            <button type="button" className="btn-ghost" onClick={retry}>
-              <RotateCcw size={16} aria-hidden="true" /> Intentar de nuevo
-            </button>
+            {!result.passed && result.intentosRestantes > 0 && (
+              <button type="button" className="btn-ghost" onClick={retry}>
+                <RotateCcw size={16} aria-hidden="true" /> Intentar de nuevo ({result.intentosRestantes} restantes)
+              </button>
+            )}
+            {!result.passed && result.intentosRestantes <= 0 && (
+              <small className="muted">No quedan intentos en esta evaluación. Consulte con la coordinación académica.</small>
+            )}
           </div>
         )}
       </form>
@@ -629,7 +640,7 @@ function SimRun({ scenario }: { scenario: Scenario }) {
 
 export function ChatPage() {
   const { session, view, notify } = useStudent();
-  const chat = useChat(() => Api.chat(session.id), true);
+  const chat = useChat(() => Api.chat(session.id), true, canalEstudiante(session.id));
   return (
     <div className="page-stack">
       <header className="page-head">

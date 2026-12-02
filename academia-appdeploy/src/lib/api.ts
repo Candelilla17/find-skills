@@ -84,9 +84,17 @@ export const Api = {
   aceptarEquipo: (code: string) => post<{ role: string | null }>('/api/equipo/aceptar', { code }),
 };
 
-export const SUBSCRIBE = {
-  chat: { subPath: '/api/subscriptions', unsubPath: '/api/subscriptions/remove' },
-  foro: { subPath: '/api/subscriptions', unsubPath: '/api/subscriptions/remove' },
-  calendario: { subPath: '/api/subscriptions', unsubPath: '/api/subscriptions/remove' },
-  admin: { subPath: '/api/admin/subscriptions', unsubPath: '/api/admin/subscriptions/remove' },
+/* Canales en tiempo real. Cada usuario se suscribe por su propia ruta autorizada. */
+export type Canal = { subPath: string; unsubPath: string };
+
+/** Estudiante: suscripción validada con su identificador de participante. */
+export const canalEstudiante = (studentId: string): Canal => ({
+  subPath: `/api/clase/${studentId}/suscripciones`,
+  unsubPath: `/api/clase/${studentId}/suscripciones/quitar`,
+});
+
+/** Administración: suscripción con sesión de administrador. */
+export const canalAdmin: Canal = {
+  subPath: '/api/admin/subscriptions',
+  unsubPath: '/api/admin/subscriptions/remove',
 };

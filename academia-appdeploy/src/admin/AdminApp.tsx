@@ -15,7 +15,7 @@ import {
   Video,
   Flag,
 } from 'lucide-react';
-import { Api, SUBSCRIBE, errorMessage } from '../lib/api';
+import { Api, canalAdmin, errorMessage } from '../lib/api';
 import { useLiveFeed, useLiveStatus, type LiveStatus } from '../lib/live';
 import type { AdminSummary, CourseConfig, StudentRow } from '../lib/types';
 import type { AdminSection } from '../lib/route';
@@ -135,7 +135,7 @@ function AdminConsole({ section, onSignOut }: { section: AdminSection; onSignOut
     return () => window.clearInterval(t);
   }, []);
 
-  useLiveFeed(summary ? { entityType: 'admin', entityId: 'dashboard', ...SUBSCRIBE.admin } : null, (data) => {
+  useLiveFeed(summary ? { entityType: 'admin', entityId: 'dashboard', ...canalAdmin } : null, (data) => {
     const ev = data as
       | { type: 'row'; row: StudentRow; activity: { at: number; text: string } }
       | { type: 'presence'; id: string; lastSeenAt: number }

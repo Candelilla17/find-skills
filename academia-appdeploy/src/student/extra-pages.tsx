@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { BookOpen, CalendarDays, ExternalLink, FileText, GraduationCap, Info, Video } from 'lucide-react';
-import { Api, errorMessage, SUBSCRIBE } from '../lib/api';
+import { Api, canalEstudiante, errorMessage } from '../lib/api';
 import { useLiveFeed } from '../lib/live';
 import { embedUrl } from '../lib/embed';
 import { applyCalendarChange, applyForumChange, byDate, dayBlock, EVENT_LABEL, longDate, MODULE_LABEL, todayKey } from '../lib/aula';
@@ -61,7 +61,7 @@ export function ProgramaPage() {
 /* ---------- Calendario académico (en vivo) ---------- */
 
 export function CalendarioPage() {
-  const { notify } = useStudent();
+  const { notify, session } = useStudent();
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export function CalendarioPage() {
       .catch((err) => notify(errorMessage(err, 'No se pudo cargar el calendario.'), 'error'));
   }, []);
 
-  useLiveFeed({ entityType: 'calendario', entityId: 'general', ...SUBSCRIBE.calendario }, (data) => {
+  useLiveFeed({ entityType: 'calendario', entityId: 'general', ...canalEstudiante(session.id) }, (data) => {
     setEvents((prev) => (prev ? applyCalendarChange(prev, data) : prev));
   });
 
@@ -271,7 +271,7 @@ export function ForoPage() {
       .catch((err) => notify(errorMessage(err, 'No se pudo cargar el foro.'), 'error'));
   }, [session.id]);
 
-  useLiveFeed({ entityType: 'foro', entityId: 'general', ...SUBSCRIBE.foro }, (data) => {
+  useLiveFeed({ entityType: 'foro', entityId: 'general', ...canalEstudiante(session.id) }, (data) => {
     setPosts((prev) => (prev ? applyForumChange(prev, data) : prev));
   });
 

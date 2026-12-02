@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { SUBSCRIBE } from './api';
+import type { Canal } from './api';
 import { useLiveFeed } from './live';
 import type { ChatMessage } from './types';
 
 type ChatEvent = { type: 'chat.message'; message: ChatMessage };
 
 /** Mensajes del chat general: carga inicial y actualizaciones en tiempo real sin duplicados. */
-export function useChat(loader: () => Promise<{ messages: ChatMessage[] }>, enabled: boolean) {
+export function useChat(loader: () => Promise<{ messages: ChatMessage[] }>, enabled: boolean, canal: Canal) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +30,7 @@ export function useChat(loader: () => Promise<{ messages: ChatMessage[] }>, enab
   }, [enabled]);
 
   useLiveFeed(
-    enabled ? { entityType: 'chat', entityId: 'general', ...SUBSCRIBE.chat } : null,
+    enabled ? { entityType: 'chat', entityId: 'general', ...canal } : null,
     (data) => {
       const event = data as ChatEvent;
       if (event?.type !== 'chat.message' || !event.message) return;

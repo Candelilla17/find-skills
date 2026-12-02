@@ -143,7 +143,7 @@ await test('simulación: la retroalimentación llega solo tras responder y el pu
 await test('chat: solo participantes pueden leer y escribir; un mensaje llega en tiempo real al suscrito', async () => {
   const anon = await call('GET', '/api/chat');
   assert.equal(anon.status, 403);
-  const sub = await call('POST', '/api/subscriptions', { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'conn-student' } } as any);
+  const sub = await call('POST', `/api/clase/${studentId}/suscripciones`, { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'conn-student' } } as any);
   assert.equal(sub.status, 200);
   sent.length = 0;
   const empty = await call('POST', '/api/chat', { body: { studentId, text: '   ' } } as any);
@@ -164,7 +164,7 @@ await test('chat: solo participantes pueden leer y escribir; un mensaje llega en
 
 await test('el canal de administración no se abre a visitantes ni a estudiantes', async () => {
   const pub = await call('POST', '/api/subscriptions', { body: { entity_type: 'admin', entity_id: 'dashboard', connection_id: 'spy' } } as any);
-  assert.equal(pub.status, 403, 'la ruta pública no permite el canal de administración');
+  assert.equal(pub.status, 404, 'la ruta pública de suscripción ya no existe');
   const noAuth = await call('POST', '/api/admin/subscriptions', { body: { entity_type: 'admin', entity_id: 'dashboard', connection_id: 'x' } } as any);
   assert.equal(noAuth.status, 401);
   const student = await call('POST', '/api/admin/subscriptions', { body: { entity_type: 'admin', entity_id: 'dashboard', connection_id: 'x' }, token: STAFF } as any);
@@ -285,7 +285,7 @@ await test('foro: solo participantes publican; no expone identificadores y la ad
   assert.equal(anon.status, 403);
   const empty = await call('POST', '/api/foro', { body: { studentId, text: '   ' } });
   assert.equal(empty.status, 400);
-  const sub = await call('POST', '/api/subscriptions', { body: { entity_type: 'foro', entity_id: 'general', connection_id: 'conn-foro' } });
+  const sub = await call('POST', `/api/clase/${studentId}/suscripciones`, { body: { entity_type: 'foro', entity_id: 'general', connection_id: 'conn-foro' } });
   assert.equal(sub.status, 200);
   sent.length = 0;
   const post = await call('POST', '/api/foro', { body: { studentId, text: '¿Cómo se documenta una tala no autorizada?' } });
@@ -361,6 +361,42 @@ await test('tres módulos en cadena: el módulo 3 solo se abre al culminar el m�
   // Culminar el módulo 2 con el estudiante principal (ya aprobó el 1) y revisar el 3.
   const main = await call('GET', `/api/clase/${studentId}`);
   assert.equal(main.data.resumen.modules[2].open, true, 'el módulo 3 se abre tras aprobar el módulo 2');
+});
+
+await test('canales en tiempo real: solo participantes autorizados se suscriben al chat y al foro', async () => {
+  const unknown = await call('POST', '/api/clase/00000000-0000-4000-8000-000000000000/suscripciones', { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'visitante' } });
+  assert.equal(unknown.status, 403, 'un identificador inexistente no se suscribe');
+  const malformed = await call('POST', '/api/clase/no-es-uuid/suscripciones', { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'x' } });
+  assert.equal(malformed.status, 403);
+  const adminChannel = await call('POST', `/api/clase/${studentId}/suscripciones`, { body: { entity_type: 'admin', entity_id: 'dashboard', connection_id: 'x' } });
+  assert.equal(adminChannel.status, 403, 'un estudiante no se suscribe al panel de administración');
+  const staffAdmin = await call('POST', '/api/admin/subscriptions', { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'x' }, token: STAFF });
+  assert.equal(staffAdmin.status, 403, 'personal sin rol no se suscribe por la vía de administración');
+  const adminChat = await call('POST', '/api/admin/subscriptions', { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'conn-admin-chat' }, token: OWNER });
+  assert.equal(adminChat.status, 200, 'la administración sí sigue el chat de la clase');
+  sent.length = 0;
+  const posted = await call('POST', '/api/chat', { body: { studentId, text: 'Pregunta para todos' } });
+  assert.equal(posted.status, 201);
+  const delivered = sent.find((s) => s.payload?.payload?.entity_type === 'chat');
+  assert.ok(delivered && delivered.ids.includes('conn-student') && delivered.ids.includes('conn-admin-chat'), 'el mensaje llega a quienes se suscribieron con autorización');
+  const removed = await call('POST', `/api/clase/${studentId}/suscripciones/quitar`, { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'conn-student' } });
+  assert.equal(removed.status, 200);
+  const badRemove = await call('POST', '/api/clase/no-es-uuid/suscripciones/quitar', { body: { entity_type: 'chat', entity_id: 'general', connection_id: 'conn-student' } });
+  assert.equal(badRemove.status, 403);
+});
+
+await test('evaluación: la respuesta nunca revela la clave y solo hay tres intentos', async () => {
+  // El módulo 3 se abre tras aprobar el módulo 2 (prueba anterior); todas las respuestas son incorrectas.
+  const first = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 3, answers: [1, 1, 1, 1, 1] } });
+  assert.equal(first.status, 200);
+  assert.equal(JSON.stringify(first.data).includes('correctIndex'), false, 'ninguna respuesta incluye correctIndex');
+  assert.equal(first.data.outcome.intentosRestantes, 2);
+  const second = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 3, answers: [1, 1, 1, 1, 1] } });
+  assert.equal(second.data.outcome.intentosRestantes, 1);
+  const third = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 3, answers: [1, 1, 1, 1, 1] } });
+  assert.equal(third.data.outcome.intentosRestantes, 0);
+  const fourth = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 3, answers: [0, 0, 0, 0, 0] } });
+  assert.equal(fourth.status, 403, 'un cuarto intento queda bloqueado aunque sea correcto');
 });
 
 console.log(`\nResultado backend: ${passed} de ${passed + failures.length} pruebas correctas`);

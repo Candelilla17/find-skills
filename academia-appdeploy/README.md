@@ -59,8 +59,9 @@ dev/                pruebas locales (no se despliegan)
 - **Visitante**: ve la bienvenida, el calendario, el repositorio, las clases y el portafolio. No ve datos de estudiantes ni el chat.
 - **Administración**: rutas `/api/admin/*` protegidas con `requireAuth()` y `requireRole('admin')`. El propietario cumple el rol automáticamente. Un administrador invita a otro administrador; el personal sin rol no entra.
 - **Invitaciones**: se crean con `roles.invite` y se aceptan con `roles.acceptInvite` desde la cuenta del invitado. La invitación vence a los 14 días y se usa una sola vez.
-- **Tiempo real**: `admin:dashboard` solo se abre con sesión de administrador. Los canales públicos son `chat:general`, `foro:general` y `calendario:general`. Cualquier otro canal se rechaza.
-- **Validación**: los enlaces deben ser https; las fechas deben existir; los módulos solo pueden ser 0, 1 o 2; los textos tienen longitud máxima.
+- **Tiempo real**: no hay canales públicos. Un estudiante se suscribe a `chat:general`, `foro:general` y `calendario:general` solo con su identificador válido (`/api/clase/:id/suscripciones`). La administración se suscribe con sesión de administrador (`/api/admin/subscriptions`) a esos mismos canales y al panel `admin:dashboard`. Cualquier otro canal se rechaza.
+- **Evaluaciones**: la respuesta solo informa la nota, si se aprobó y los intentos restantes. Nunca devuelve la clave de respuestas. Cada módulo admite tres intentos calificados.
+- **Validación**: los enlaces deben ser https; las fechas deben existir; los módulos solo pueden ser 0, 1, 2 o 3; los textos tienen longitud máxima.
 - **Límites**: 1 000 registros por consulta; mensajes de hasta 500 caracteres; publicaciones del foro de hasta 1 000; reflexiones de hasta 2 000.
 
 ## Pruebas locales
@@ -70,7 +71,7 @@ Las pruebas usan un doble local del SDK de AppDeploy (`dev/shims/`), así que co
 ```bash
 cd dev
 npm install
-npm run test:backend        # 22 pruebas de backend: permisos, calificación, tiempo real, chat, foro, equipo
+npm run test:backend        # 24 pruebas de backend: permisos, calificación, tiempo real, chat, foro, equipo
 npx tsc -p tsconfig.check.json   # tipos estrictos del frontend
 cd .. && npx vite build --config dev/vite.local.config.ts
 cd dev && PORT=4180 npm run serve &
@@ -81,7 +82,7 @@ node e2e-features.cjs       # 23 comprobaciones: calendario, repositorio, clases
 
 El backend se revisa con `npx tsc -p tsconfig.backend.json`. Ese chequeo muestra dos avisos de `realtime-subscribers.ts`, que es código de la plantilla de AppDeploy y no se usa en tiempo de ejecución.
 
-Estado actual: **22/22 backend, tipos del frontend sin errores, 30/30 y 23/23 en navegador.**
+Estado actual: **24/24 backend, tipos del frontend sin errores, 30/30 y 23/23 en navegador.**
 
 ## Despliegue en AppDeploy
 

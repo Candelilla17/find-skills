@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Lock, Radio, Save, Send } from 'lucide-react';
-import { Api, errorMessage } from '../lib/api';
+import { Api, canalAdmin, errorMessage } from '../lib/api';
 import { initials, relative, shortDate, shortTime } from '../lib/format';
 import { useChat } from '../lib/useChat';
 import ChatPanel from '../components/ChatPanel';
@@ -161,7 +161,7 @@ function ModuleCell({ m, label }: { m: StudentRow['modules'][number] | undefined
 /* ---------- Chat del administrador ---------- */
 
 export function ChatPage() {
-  const chat = useChat(() => Api.adminChat(), true);
+  const chat = useChat(() => Api.adminChat(), true, canalAdmin);
   const [err, setErr] = useState('');
   return (
     <div className="a-stack">

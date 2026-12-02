@@ -21,7 +21,7 @@ export type Scenario = {
   steps: SimStep[];
 };
 export type Contenido = {
-  course: { name: string; duration: string; passMark: number; simPass: number };
+  course: { name: string; duration: string; passMark: number; simPass: number; maxAttempts: number };
   welcome: { title: string; body: string; orientations: string[]; note: string };
   modules: ModuleContent[];
   scenarios: Scenario[];
@@ -134,7 +134,7 @@ export type QuizOutcome = {
   score: number;
   passed: boolean;
   unitsComplete: boolean;
-  results: { correct: boolean; correctIndex: number }[];
+  intentosRestantes: number;
 };
 
 export type StepOutcome = {

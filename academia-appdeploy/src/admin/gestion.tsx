@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Save, Trash2, UserMinus, UserPlus } from 'lucide-react';
-import { Api, errorMessage, SUBSCRIBE } from '../lib/api';
+import { Api, canalAdmin, errorMessage } from '../lib/api';
 import { useLiveFeed } from '../lib/live';
 import { applyCalendarChange, applyForumChange, byDate, EVENT_LABEL, longDate, MODULE_LABEL, removeById, todayKey, upsertById } from '../lib/aula';
 import { relative, shortTime } from '../lib/format';
@@ -47,7 +47,7 @@ export function CalendarioAdmin() {
       .catch((err) => setStatus({ kind: 'error', text: errorMessage(err, 'No se pudo cargar el calendario.') }));
   }, []);
 
-  useLiveFeed({ entityType: 'calendario', entityId: 'general', ...SUBSCRIBE.calendario }, (data) => {
+  useLiveFeed({ entityType: 'calendario', entityId: 'general', ...canalAdmin }, (data) => {
     setEvents((prev) => (prev ? applyCalendarChange(prev, data) : prev));
   });
 
@@ -357,7 +357,7 @@ export function ForoAdmin() {
       .catch((err) => setStatus({ kind: 'error', text: errorMessage(err) }));
   }, []);
 
-  useLiveFeed({ entityType: 'foro', entityId: 'general', ...SUBSCRIBE.foro }, (data) => {
+  useLiveFeed({ entityType: 'foro', entityId: 'general', ...canalAdmin }, (data) => {
     setPosts((prev) => (prev ? applyForumChange(prev, data) : prev));
   });
 
