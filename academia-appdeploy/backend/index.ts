@@ -320,6 +320,7 @@ const coreRoutes: RouterRoutes = {
       return json({
         me: { name: user?.name ?? user?.email ?? 'Administrador', email: user?.email ?? null, role: role?.role ?? 'owner' },
         config,
+        modules: MODULES.map((m) => ({ id: m.id, title: m.title })),
         students: rows,
         generatedAt: now,
       });

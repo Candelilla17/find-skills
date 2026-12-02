@@ -50,7 +50,7 @@ export default function Landing({ notice }: { notice?: string }) {
             conecte con sus compañeros.
           </p>
           <div className="chip-row" aria-label="Contenido del curso">
-            <span className="chip"><BookOpen size={14} aria-hidden="true" /> 2 módulos</span>
+            <span className="chip"><BookOpen size={14} aria-hidden="true" /> 3 módulos</span>
             <span className="chip"><ShieldCheck size={14} aria-hidden="true" /> Evaluaciones</span>
             <span className="chip"><Crosshair size={14} aria-hidden="true" /> Simulaciones</span>
             <span className="chip"><MessageCircle size={14} aria-hidden="true" /> Chat</span>

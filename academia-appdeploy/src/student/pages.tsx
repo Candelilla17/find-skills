@@ -353,7 +353,7 @@ function QuizCard({
       onView(res);
       setResult({ score: res.outcome.score, passed: res.outcome.passed, results: res.outcome.results });
       if (res.outcome.passed) {
-        notify(mod.id === 1 ? 'Módulo 1 culminado · Módulo 2 habilitado' : 'Módulo culminado', 'ok');
+        notify(`Módulo ${mod.id} culminado`, 'ok');
       } else {
         notify(`Puntaje ${res.outcome.score}/100. Revise los contenidos e intente de nuevo.`, 'error');
       }

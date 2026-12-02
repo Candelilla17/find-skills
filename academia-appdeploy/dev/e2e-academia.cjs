@@ -60,7 +60,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const correct1 = [0, 1, 0, 2, 0];
   // Respuestas del módulo 1 (índices): 0,1,0,1,2 → las probamos con las correctas reales
-  const realCorrect1 = [0, 1, 0, 1, 2];
+  // Respuestas correctas del módulo 1 (Fundamentos de la gestión ambiental)
+  const realCorrect1 = [1, 0, 1, 1, 1];
   for (let i = 0; i < 5; i++) {
     await sp.locator(`input[name="q-1-${i}"]`).nth(realCorrect1[i]).check();
   }
@@ -69,7 +70,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('evaluación del módulo 1 puntúa 100 y aprueba', (await sp.locator('.result').innerText()).includes('100/100'));
   await sp.screenshot({ path: `${SHOTS}/student-modulo1.png`, fullPage: true });
 
-  // Módulo 2 ya disponible
+  // Módulo 2 (Legislación) ya disponible
   await sp.goto(BASE + '#/clase/modulo/2', { waitUntil: 'networkidle' });
   await sp.waitForSelector('text=Marcar como culminada');
   check('módulo 2 se habilita al aprobar el módulo 1', !(await sp.locator('main').innerText()).includes('bloqueado'));
@@ -78,12 +79,19 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(250);
   }
   await sp.waitForSelector('text=Enviar evaluación');
+  // Respuestas correctas del módulo 2 (Legislación Ambiental)
+  const realCorrect2 = [0, 1, 0, 1, 2];
   for (let i = 0; i < 5; i++) {
-    await sp.locator(`input[name="q-2-${i}"]`).nth(0).check();
+    await sp.locator(`input[name="q-2-${i}"]`).nth(realCorrect2[i]).check();
   }
   await sp.getByRole('button', { name: 'Enviar evaluación' }).click();
   await sp.waitForSelector('text=Aprobada');
   check('evaluación del módulo 2 aprueba', true);
+
+  // Módulo 3 (Áreas protegidas) se habilita al aprobar el módulo 2
+  await sp.goto(BASE + '#/clase/modulo/3', { waitUntil: 'networkidle' });
+  await sp.waitForSelector('text=Marcar como culminada');
+  check('módulo 3 se habilita al aprobar el módulo 2', !(await sp.locator('main').innerText()).includes('bloqueado'));
 
   /* ---------- 3. Sala de simulación ---------- */
   await sp.goto(BASE + '#/clase/simulacion/sim-control', { waitUntil: 'networkidle' });

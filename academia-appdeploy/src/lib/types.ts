@@ -27,7 +27,7 @@ export type Contenido = {
   scenarios: Scenario[];
 };
 
-export type ModuleTarget = 0 | 1 | 2;
+export type ModuleTarget = 0 | 1 | 2 | 3;
 
 export type EventType = 'sesion' | 'evaluacion' | 'actividad';
 export type CalendarEvent = {
@@ -165,6 +165,7 @@ export type CourseConfig = { passMark: number; courseName: string; duration: str
 export type AdminSummary = {
   me: { name: string; email: string | null; role: string | null };
   config: CourseConfig;
+  modules: { id: number; title: string }[];
   students: StudentRow[];
   generatedAt: number;
 };

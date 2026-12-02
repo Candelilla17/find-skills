@@ -40,6 +40,77 @@ export type Scenario = {
 export const MODULES: ModuleDef[] = [
   {
     id: 1,
+    title: 'Fundamentos de la gestión ambiental',
+    subtitle: 'Ecosistemas, presiones humanas y desarrollo sostenible',
+    goal: 'Explica los fundamentos de la gestión ambiental y relaciona las actividades humanas con el equilibrio de los ecosistemas.',
+    units: [
+      {
+        title: 'Ecosistemas: componentes bióticos y abióticos',
+        objective: 'Identificar los componentes de un ecosistema y sus interrelaciones.',
+        topics: ['Componentes bióticos', 'Componentes abióticos', 'Interrelaciones entre componentes'],
+        reflection: '¿Qué ocurre en un ecosistema cuando desaparece uno de sus componentes bióticos?',
+      },
+      {
+        title: 'Servicios ecosistémicos y resiliencia ecológica',
+        objective: 'Reconocer los servicios que brindan los ecosistemas y su capacidad de recuperación.',
+        topics: ['Servicios de provisión, regulación y culturales', 'Resiliencia ecológica'],
+        reflection: 'Mencione un servicio ecosistémico de su comunidad y explique qué pasaría si se perdiera.',
+      },
+      {
+        title: 'Presiones humanas sobre los ecosistemas',
+        objective: 'Identificar las actividades humanas que presionan los ecosistemas.',
+        topics: ['Uso del suelo y extracción de recursos', 'Contaminación y cambio de cobertura vegetal'],
+        reflection: '¿Qué actividad humana de su entorno presiona más a los ecosistemas? Explique por qué.',
+      },
+      {
+        title: 'Desarrollo sostenible e instrumentos de gestión',
+        objective: 'Relacionar el desarrollo sostenible con los instrumentos de gestión ambiental.',
+        topics: ['Dimensiones ambiental, social y económica', 'Evaluación de impacto ambiental y otros instrumentos preventivos'],
+        reflection: '¿Cómo equilibra un proyecto el crecimiento económico con la protección ambiental?',
+      },
+    ],
+    quiz: [
+      {
+        q: '¿Cuál es el propósito central de la gestión ambiental?',
+        options: [
+          'Aumentar la explotación de recursos',
+          'Prevenir, reducir y gestionar impactos para conservar el ambiente',
+          'Limitar el acceso a información ambiental',
+        ],
+        answer: 1,
+      },
+      {
+        q: '¿Qué concepto describe la capacidad de un ecosistema para mantener sus funciones?',
+        options: ['Resiliencia ecológica', 'Fragmentación administrativa', 'Urbanización', 'Extracción intensiva'],
+        answer: 0,
+      },
+      {
+        q: '¿Cuál es un instrumento preventivo de gestión ambiental?',
+        options: ['Remediación posterior', 'Evaluación de impacto ambiental', 'Sanción penal exclusivamente'],
+        answer: 1,
+      },
+      {
+        q: 'El enfoque de desarrollo sostenible busca:',
+        options: [
+          'Priorizar solo el crecimiento económico',
+          'Equilibrar dimensiones ambientales, sociales y económicas',
+          'Eliminar toda intervención humana',
+        ],
+        answer: 1,
+      },
+      {
+        q: 'Un ecosistema está integrado por:',
+        options: [
+          'Solo especies de fauna',
+          'Componentes bióticos y abióticos interrelacionados',
+          'Únicamente recursos minerales',
+        ],
+        answer: 1,
+      },
+    ],
+  },
+  {
+    id: 2,
     title: 'Legislación Ambiental',
     subtitle: 'Marco jurídico ambiental de la República de Panamá',
     goal: 'Comprender y aplicar los fundamentos de la legislación ambiental vigente en Panamá, identificando responsabilidades institucionales y mecanismos de protección.',
@@ -126,7 +197,7 @@ export const MODULES: ModuleDef[] = [
     ],
   },
   {
-    id: 2,
+    id: 3,
     title: 'Áreas Protegidas',
     subtitle: 'Conservación, gestión y protección del patrimonio natural panameño',
     goal: 'Analizar la organización, importancia y gestión de las áreas protegidas de Panamá, reconociendo amenazas y mecanismos de conservación.',
@@ -218,7 +289,7 @@ export const SCENARIOS: Scenario[] = [
     role: 'Guardafronteras de turno en el puesto de control',
     setting:
       'Puesto de control terrestre a pocos kilómetros de un área protegida. El turno inicia a las 06:00 y el registro de novedades es obligatorio.',
-    relatedModule: 1,
+    relatedModule: 2,
     steps: [
       {
         title: 'Detección y primera actuación',
@@ -295,7 +366,7 @@ export const SCENARIOS: Scenario[] = [
     role: 'Guardafronteras en patrullaje de vigilancia preventiva',
     setting:
       'Patrullaje de un día en la zona de amortiguamiento de un área protegida fronteriza. La ruta atraviesa un corredor biológico y un tramo de río de acceso restringido.',
-    relatedModule: 2,
+    relatedModule: 3,
     steps: [
       {
         title: 'Planificación del patrullaje',
@@ -373,7 +444,7 @@ export const SCENARIOS: Scenario[] = [
     role: 'Patrulla de vigilancia ambiental',
     setting:
       'Durante un recorrido se observa un área con árboles cortados, huellas de maquinaria y sedimentos próximos a una quebrada.',
-    relatedModule: 2,
+    relatedModule: 3,
     steps: [
       {
         title: 'Primera acción en el sector',
@@ -414,7 +485,7 @@ export const WELCOME = {
     'Estudie los materiales de cada unidad.',
     'Complete las actividades y revise la retroalimentación.',
     'Desarrolle el ejercicio final y la evaluación del módulo.',
-    'Apruebe el Módulo I para acceder al Módulo II.',
+    'Apruebe cada módulo para acceder al siguiente.',
   ],
   note:
     'La duración total será establecida por la coordinación académica y podrá ajustarse desde la configuración del curso.',

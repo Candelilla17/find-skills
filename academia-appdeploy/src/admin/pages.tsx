@@ -15,8 +15,7 @@ export function CentroPage() {
   const { summary, feed, now } = useAdmin();
   const students = summary.students;
   const online = students.filter((s) => now - s.lastSeenAt < ONLINE_MS).length;
-  const m1 = students.filter((s) => s.modules[0]?.completed).length;
-  const m2 = students.filter((s) => s.modules[1]?.completed).length;
+  const completos = students.filter((s) => s.courseCompleted).length;
   const sims = students.reduce((n, s) => n + s.simsResolved, 0);
   const avgPoints = students.length ? Math.round(students.reduce((n, s) => n + s.points, 0) / students.length) : 0;
   const sorted = [...students].sort((a, b) => b.updatedAt - a.updatedAt);
@@ -26,8 +25,7 @@ export function CentroPage() {
       <section className="kpis" aria-label="Indicadores">
         <Kpi label="Participantes" value={students.length} />
         <Kpi label="En línea ahora" value={online} accent="lime" />
-        <Kpi label="Módulo 1 culminado" value={`${m1}/${students.length || 0}`} />
-        <Kpi label="Módulo 2 culminado" value={`${m2}/${students.length || 0}`} />
+        <Kpi label="Curso completo" value={`${completos}/${students.length || 0}`} />
         <Kpi label="Simulaciones resueltas" value={sims} />
         <Kpi label="Puntos promedio" value={avgPoints} />
       </section>
@@ -47,8 +45,11 @@ export function CentroPage() {
                   <tr>
                     <th scope="col">Estudiante</th>
                     <th scope="col">Presencia</th>
-                    <th scope="col">Módulo 1</th>
-                    <th scope="col">Módulo 2</th>
+                    {summary.modules.map((m) => (
+                      <th key={m.id} scope="col">
+                        Módulo {m.id}
+                      </th>
+                    ))}
                     <th scope="col">Simulación</th>
                     <th scope="col">Puntos</th>
                     <th scope="col">Avance</th>
@@ -99,8 +100,6 @@ function Kpi({ label, value, accent }: { label: string; value: string | number; 
 
 function StudentRowView({ s, now }: { s: StudentRow; now: number }) {
   const isOnline = now - s.lastSeenAt < ONLINE_MS;
-  const m1 = s.modules[0];
-  const m2 = s.modules[1];
   return (
     <tr>
       <td>
@@ -117,18 +116,17 @@ function StudentRowView({ s, now }: { s: StudentRow; now: number }) {
           <span aria-hidden="true" /> {isOnline ? 'En línea' : relative(s.lastSeenAt, now)}
         </span>
       </td>
-      <td>
-        <ModuleCell m={m1} label="M1" />
-      </td>
-      <td>
-        {m2 && !m2.open ? (
-          <span className="lock-chip">
-            <Lock size={12} aria-hidden="true" /> Bloqueado
-          </span>
-        ) : (
-          <ModuleCell m={m2} label="M2" />
-        )}
-      </td>
+      {s.modules.map((m) => (
+        <td key={m.id}>
+          {m.open ? (
+            <ModuleCell m={m} label={`M${m.id}`} />
+          ) : (
+            <span className="lock-chip">
+              <Lock size={12} aria-hidden="true" /> Bloqueado
+            </span>
+          )}
+        </td>
+      ))}
       <td className="mono">
         {s.simsResolved}/{s.simsTotal}
       </td>

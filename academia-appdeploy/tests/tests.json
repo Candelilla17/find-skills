@@ -13,14 +13,14 @@
       "Open the class entry page without signing in",
       "Confirm there is no password field",
       "Type 'Ana Pérez' in the name field and press 'Entrar a la clase'",
-      "Open 'Módulos' and open 'Módulo 1 · Legislación Ambiental'",
+      "Open 'Módulos' and open 'Módulo 1 · Fundamentos de la gestión ambiental'",
       "Press 'Marcar como culminada' on the first unit",
       "Refresh the page"
     ],
     "expected": "The first unit still shows 'Unidad culminada' after the refresh and the header shows 10 pts."
   },
   {
-    "name": "Módulo 2 permanece bloqueado hasta aprobar el Módulo 1",
+    "name": "Módulo 2 (Legislación Ambiental) permanece bloqueado hasta aprobar el Módulo 1",
     "viewport": "mobile",
     "covers": [
       "sequential module unlocking",
@@ -55,7 +55,7 @@
       "Actor C (visitor, no session) opens '#/admin' and confirms it says 'Acceso restringido' with no student names",
       "Actor A opens '#/admin' and presses 'Iniciar sesión' with the owner account",
       "Actor A confirms the table lists 'María Gómez' with the status 'En línea'",
-      "Actor B opens 'Módulo 2', writes a reflection in the first unit and presses 'Guardar reflexión'",
+      "Actor B opens 'Módulo 1', writes a reflection in the first unit and presses 'Guardar reflexión'",
       "Actor A keeps the 'Centro de mando' page open without reloading"
     ],
     "expected": "Actor C sees no student data; Actor A sees 'envió una reflexión' in 'Actividad en vivo' and the 'En vivo' indicator stays active."

@@ -6,8 +6,8 @@ Aula virtual para la formación en **legislación ambiental** y **áreas protegi
 
 **Estudiante**
 - Entrada por enlace: solo su nombre, sin contraseña.
-- Bienvenida y programa con las unidades de ambos módulos.
-- Módulos con 4 unidades, reflexión por unidad y evaluación de 5 preguntas. El módulo 2 se habilita al aprobar el 1.
+- Bienvenida y programa con las unidades de los tres módulos.
+- Tres módulos, con 4 unidades cada uno, reflexión por unidad y evaluación de 5 preguntas: 1) Fundamentos de la gestión ambiental, 2) Legislación ambiental, 3) Áreas protegidas. Cada módulo se habilita al aprobar el anterior.
 - Sala de simulación: 3 escenarios de decisiones con retroalimentación inmediata y acta final.
 - Calendario académico, actualizado en vivo.
 - Repositorio de enlaces, con filtro por módulo.
@@ -70,18 +70,18 @@ Las pruebas usan un doble local del SDK de AppDeploy (`dev/shims/`), así que co
 ```bash
 cd dev
 npm install
-npm run test:backend        # 21 pruebas de backend: permisos, calificación, tiempo real, chat, foro, equipo
+npm run test:backend        # 22 pruebas de backend: permisos, calificación, tiempo real, chat, foro, equipo
 npx tsc -p tsconfig.check.json   # tipos estrictos del frontend
 cd .. && npx vite build --config dev/vite.local.config.ts
 cd dev && PORT=4180 npm run serve &
 # Navegador (Playwright instalado en tu equipo):
-node e2e-academia.cjs       # 29 comprobaciones: aula, administrador en vivo, chat, móvil
+node e2e-academia.cjs       # 30 comprobaciones: aula, administrador en vivo, chat, móvil
 node e2e-features.cjs       # 23 comprobaciones: calendario, repositorio, clases, foro, portafolio, equipo
 ```
 
 El backend se revisa con `npx tsc -p tsconfig.backend.json`. Ese chequeo muestra dos avisos de `realtime-subscribers.ts`, que es código de la plantilla de AppDeploy y no se usa en tiempo de ejecución.
 
-Estado actual: **21/21 backend, tipos del frontend sin errores, 29/29 y 23/23 en navegador.**
+Estado actual: **22/22 backend, tipos del frontend sin errores, 30/30 y 23/23 en navegador.**
 
 ## Despliegue en AppDeploy
 

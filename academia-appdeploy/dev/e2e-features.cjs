@@ -44,7 +44,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   await sp.goto(BASE + '#/clase/programa', { waitUntil: 'networkidle' });
   check('programa muestra la bienvenida del prototipo', (await sp.locator('main').innerText()).includes('La conservación comienza con el conocimiento'));
   check('programa lista las cinco orientaciones', (await sp.locator('.orient li').count()) === 5);
-  check('programa incluye las unidades de ambos módulos', (await sp.locator('.program-unit').count()) === 8);
+  check('programa incluye las unidades de los tres módulos', (await sp.locator('.program-unit').count()) === 12);
 
   await sp.goto(BASE + '#/clase/calendario', { waitUntil: 'networkidle' });
   await sp.waitForSelector('text=Calendario académico');

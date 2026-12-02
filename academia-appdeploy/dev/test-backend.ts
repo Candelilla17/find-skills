@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { handler } from '../backend/index';
 import { sent } from './shims/appdeploy-sdk';
+import { MODULES } from '../backend/content';
+
+/* Respuestas correctas calculadas desde el contenido real: no dependen del orden de los módulos. */
+const keyOf = (moduleId: number) => MODULES.find((m) => m.id === moduleId)!.quiz.map((q) => q.answer);
 
 type Res = { status: number; data: any };
 let passed = 0;
@@ -44,7 +48,8 @@ let studentName = 'Ana Pérez';
 await test('contenido público no expone respuestas ni retroalimentación', async () => {
   const r = await call('GET', '/api/contenido');
   assert.equal(r.status, 200);
-  assert.equal(r.data.modules.length, 2);
+  assert.equal(r.data.modules.length, 3, 'tres módulos: Fundamentos, Legislación y Áreas protegidas');
+  assert.deepEqual(r.data.modules.map((m: any) => m.title), ['Fundamentos de la gestión ambiental', 'Legislación Ambiental', 'Áreas Protegidas']);
   const raw = JSON.stringify(r.data);
   assert.ok(!raw.includes('"answer"'), 'no debe filtrar la respuesta de las preguntas');
   assert.ok(!raw.includes('"feedback"'), 'no debe filtrar la retroalimentación');
@@ -98,7 +103,7 @@ await test('la evaluación se califica en el servidor y aprueba con 80 o más', 
   assert.equal(wrong.data.outcome.passed, false);
   const incomplete = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 1, answers: [0, 1] } } as any);
   assert.equal(incomplete.status, 400);
-  const right = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 1, answers: [0, 1, 0, 1, 2] } } as any);
+  const right = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 1, answers: keyOf(1) } } as any);
   assert.equal(right.status, 200);
   assert.equal(right.data.outcome.score, 100);
   assert.equal(right.data.outcome.passed, true);
@@ -206,7 +211,9 @@ await test('la configuración valida la nota mínima y afecta la aprobación', a
   assert.equal(content.data.course.passMark, 60);
   // Con nota mínima 60, 3 de 5 aciertos (60) aprueba el módulo 2 si las unidades están completas.
   for (let u = 0; u < 4; u++) await call('POST', `/api/clase/${studentId}/unidad`, { body: { module: 2, unit: u, done: true } } as any);
-  const q = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 2, answers: [0, 0, 0, 2, 2] } } as any);
+  // Tres aciertos de cinco: 60 puntos con nota mínima 60.
+  const partial = keyOf(2).map((a, i) => (i < 3 ? a : (a + 1) % 3));
+  const q = await call('POST', `/api/clase/${studentId}/evaluacion`, { body: { module: 2, answers: partial } } as any);
   assert.equal(q.data.outcome.score, 60);
   assert.equal(q.data.outcome.passed, true);
 });
@@ -343,6 +350,17 @@ await test('equipo: el propietario invita a un administrador y el invitado acept
   assert.equal((await call('GET', '/api/admin/resumen', { token: 'colega-token' })).status, 403, 'quitado del equipo pierde el acceso');
   const lastOwner = await call('POST', '/api/admin/equipo/quitar', { body: { userId: 'owner-1' }, token: OWNER });
   assert.equal(lastOwner.status, 400, 'siempre queda un propietario');
+});
+
+await test('tres módulos en cadena: el módulo 3 solo se abre al culminar el módulo 2', async () => {
+  const fresh = await call('POST', '/api/clase/unirse', { body: { name: 'Nuevo Participante' } });
+  assert.equal(fresh.data.resumen.modules[2].open, false, 'módulo 3 bloqueado para quien empieza');
+  const id = fresh.data.student.id;
+  const early = await call('POST', `/api/clase/${id}/unidad`, { body: { module: 3, unit: 0, done: true } } as any);
+  assert.equal(early.status, 403, 'no se puede avanzar en el módulo 3 sin el módulo 2');
+  // Culminar el módulo 2 con el estudiante principal (ya aprobó el 1) y revisar el 3.
+  const main = await call('GET', `/api/clase/${studentId}`);
+  assert.equal(main.data.resumen.modules[2].open, true, 'el módulo 3 se abre tras aprobar el módulo 2');
 });
 
 console.log(`\nResultado backend: ${passed} de ${passed + failures.length} pruebas correctas`);

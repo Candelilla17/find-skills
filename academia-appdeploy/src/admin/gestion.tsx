@@ -23,7 +23,7 @@ function ModuleSelect({ value, onChange }: { value: ModuleTarget; onChange: (m: 
     <label>
       Módulo
       <select value={value} onChange={(e) => onChange(Number(e.target.value) as ModuleTarget)}>
-        {([0, 1, 2] as const).map((m) => (
+        {([0, 1, 2, 3] as const).map((m) => (
           <option key={m} value={m}>
             {MODULE_LABEL[m]}
           </option>

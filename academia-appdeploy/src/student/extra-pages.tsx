@@ -161,7 +161,7 @@ export function RecursosPage() {
       </header>
 
       <div className="filter-row" role="group" aria-label="Filtrar por módulo">
-        {(['todos', 0, 1, 2] as const).map((f) => (
+        {(['todos', 0, 1, 2, 3] as const).map((f) => (
           <button
             key={String(f)}
             type="button"

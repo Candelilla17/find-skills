@@ -12,8 +12,8 @@ export type EventType = (typeof EVENT_TYPES)[number];
 export const RESOURCE_KINDS = ['PDF', 'Video', 'Word', 'Excel', 'Audio', 'Enlace web'] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
-/** 0 = general del curso; 1 y 2 = módulos. */
-export type ModuleTarget = 0 | 1 | 2;
+/** 0 = general del curso; 1, 2 y 3 = módulos. */
+export type ModuleTarget = 0 | 1 | 2 | 3;
 
 export type EventRecord = {
   id: string;
@@ -105,8 +105,8 @@ export function cleanHttps(raw: unknown, label = 'El enlace'): Result<string> {
 }
 
 export function cleanModule(raw: unknown): Result<ModuleTarget> {
-  if (raw === 0 || raw === 1 || raw === 2) return ok(raw);
-  return fail('Módulo no válido. Use 0 (general), 1 o 2.');
+  if (raw === 0 || raw === 1 || raw === 2 || raw === 3) return ok(raw);
+  return fail('Módulo no válido. Use 0 (general), 1, 2 o 3.');
 }
 
 function cleanEnum<const T extends readonly string[]>(raw: unknown, values: T, label: string): Result<T[number]> {

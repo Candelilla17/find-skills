@@ -12,6 +12,7 @@ export const MODULE_LABEL: Record<ModuleTarget, string> = {
   0: 'General',
   1: 'Módulo 1',
   2: 'Módulo 2',
+  3: 'Módulo 3',
 };
 
 /** Fecha de hoy en la zona local, AAAA-MM-DD. */
