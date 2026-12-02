@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+    background-color: #03261a;
+  }
+
+  body {
+    min-height: 100vh;
+    color: #ecfdf5;
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    background-image:
+      radial-gradient(ellipse at top, rgba(190, 242, 100, 0.12), transparent 55%),
+      linear-gradient(180deg, #021a0f 0%, #03261a 60%, #063a24 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-white/10 bg-white/[0.06] shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md;
+  }
+
+  .glass-soft {
+    @apply rounded-xl border border-white/10 bg-white/[0.04];
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-lime-400 text-bosque-950 hover:bg-lime-300;
+  }
+
+  .btn-ghost {
+    @apply border border-white/15 text-white hover:bg-white/10;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .chip-done {
+    @apply border-lime-300/50 bg-lime-300/15 text-lime-200;
+  }
+
+  .chip-open {
+    @apply border-cyan-300/40 bg-cyan-300/10 text-cyan-100;
+  }
+
+  .chip-lock {
+    @apply border-white/15 bg-white/5 text-white/60;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-lime-300;
+  }
+
+  .bar {
+    @apply h-2 w-full overflow-hidden rounded-full bg-white/10;
+  }
+
+  .bar > span {
+    @apply block h-full rounded-full bg-lime-400 transition-all duration-500;
+  }
+
+  .muted {
+    @apply text-emerald-100/70;
+  }
+}

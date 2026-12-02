@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Entrar por enlace sin contraseña y culminar una unidad",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "student access by link without password",
+      "unit completion with points",
+      "progress persistence after reload"
+    ],
+    "description": "Verifica que un estudiante entra con solo su nombre, culmina una unidad y el avance sigue visible tras recargar la página.",
+    "steps": [
+      "Open the class entry page without signing in",
+      "Confirm there is no password field",
+      "Type 'Ana Pérez' in the name field and press 'Entrar a la clase'",
+      "Open 'Módulos' and open 'Módulo 1 · Fundamentos de la gestión ambiental'",
+      "Press 'Marcar como culminada' on the first unit",
+      "Refresh the page"
+    ],
+    "expected": "The first unit still shows 'Unidad culminada' after the refresh and the header shows 10 pts."
+  },
+  {
+    "name": "Módulo 2 (Legislación Ambiental) permanece bloqueado hasta aprobar el Módulo 1",
+    "viewport": "mobile",
+    "covers": [
+      "sequential module unlocking",
+      "server-side quiz grading",
+      "quiz gated by completed units"
+    ],
+    "description": "Verifica que el segundo módulo se bloquea, que la evaluación exige culminar las unidades y que aprobar el primero lo habilita.",
+    "steps": [
+      "Enter the class with the name 'Luis Ortega'",
+      "Open 'Módulos' and confirm 'Módulo 2 · bloqueado' is shown",
+      "Open 'Módulo 1', check that the evaluation says to complete the units",
+      "Press 'Marcar como culminada' on all four units",
+      "Answer the five questions with the correct options and press 'Enviar evaluación'",
+      "Open 'Módulos' again"
+    ],
+    "expected": "The result shows 'Aprobada' with 100/100 and 'Módulo 2' is no longer locked."
+  },
+  {
+    "name": "Administrador ve la actividad en tiempo real y los visitantes no ven datos de estudiantes",
+    "viewport": "desktop",
+    "covers": [
+      "admin sign-in with owner role",
+      "realtime admin dashboard",
+      "live activity feed",
+      "visitor route guard for the admin area"
+    ],
+    "description": "Un visitante sin sesión no ve el panel; el propietario mira el centro de mando mientras un estudiante guarda una reflexión y la actividad aparece sin recargar.",
+    "setup": [
+      "Actor B enters the class as 'María Gómez'"
+    ],
+    "steps": [
+      "Actor C (visitor, no session) opens '#/admin' and confirms it says 'Acceso restringido' with no student names",
+      "Actor A opens '#/admin' and presses 'Iniciar sesión' with the owner account",
+      "Actor A confirms the table lists 'María Gómez' with the status 'En línea'",
+      "Actor B opens 'Módulo 1', writes a reflection in the first unit and presses 'Guardar reflexión'",
+      "Actor A keeps the 'Centro de mando' page open without reloading"
+    ],
+    "expected": "Actor C sees no student data; Actor A sees 'envió una reflexión' in 'Actividad en vivo' and the 'En vivo' indicator stays active."
+  },
+  {
+    "name": "Calendario, foro y chat en vivo entre estudiantes y administración",
+    "viewport": "desktop",
+    "covers": [
+      "academic calendar published by admin and live for students",
+      "student forum posts with moderation",
+      "student and admin chat in realtime"
+    ],
+    "description": "Actor B (estudiante) mantiene abiertos el calendario, el foro y el chat. Actor A (administración) publica una actividad, modera una publicación y escribe en el chat; B recibe cada cambio sin recargar.",
+    "setup": [
+      "Actor B enters the class as 'Carlos Ruiz'"
+    ],
+    "steps": [
+      "Actor B opens 'Calendario' and keeps the page open",
+      "Actor A opens '#/admin/calendario' and publishes an 'Evaluación' titled 'Evaluación del Módulo 1' for 2026-12-15",
+      "Actor B sees the new activity without reloading",
+      "Actor B opens 'Foro', writes '¿Qué prueba documenta una tala?' and presses 'Publicar aporte'",
+      "Actor A opens '#/admin/foro' and presses 'Eliminar publicación' on that post",
+      "Actor B sees the post disappear without reloading",
+      "Actor A writes 'Revisen el Módulo 2' in '#/admin/chat' and presses 'Enviar'",
+      "Actor B sees the message in 'Chat de la clase' without reloading"
+    ],
+    "expected": "Each change appears live for Actor B; the administration message is labeled 'Administración' and the moderated post is removed."
+  },
+  {
+    "name": "Invitación al equipo de administración y permisos del personal",
+    "viewport": "mobile",
+    "covers": [
+      "team invitation by the owner",
+      "invitation acceptance with the invited account",
+      "staff without admin role denied",
+      "team removal"
+    ],
+    "description": "El propietario invita a un colega por correo; el colega acepta con su cuenta y entra al centro de mando; un miembro del personal sin rol queda fuera.",
+    "steps": [
+      "Actor A (owner) opens '#/admin/equipo' and enters 'colega@example.com' in 'Correo electrónico'",
+      "Actor A presses 'Crear invitación' and copies the invitation link",
+      "Actor C (staff account) opens '#/admin' and sees 'Sin permisos'",
+      "Actor B (colleague account) opens the invitation link and presses 'Aceptar invitación'",
+      "Actor B opens '#/admin' and sees 'Avance en tiempo real'",
+      "Actor A opens '#/admin/equipo' and sees 'Colega Docente' in the team list"
+    ],
+    "expected": "Actor B becomes an administrator through the invitation, Actor C is denied, and Actor A sees the new member listed."
+  }
+]
