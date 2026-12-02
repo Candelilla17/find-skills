@@ -403,3 +403,28 @@ export const DEFAULT_CONFIG = {
 };
 
 export const SIM_PASS = 75;
+
+/* Bienvenida y programa del prototipo original. */
+export const WELCOME = {
+  title: 'La conservación comienza con el conocimiento',
+  body:
+    'La Academia Ambiental Virtual es un espacio de formación para fortalecer capacidades en legislación, conservación y protección de los recursos naturales de Panamá.',
+  orientations: [
+    'Revise los objetivos y la programación analítica.',
+    'Estudie los materiales de cada unidad.',
+    'Complete las actividades y revise la retroalimentación.',
+    'Desarrolle el ejercicio final y la evaluación del módulo.',
+    'Apruebe el Módulo I para acceder al Módulo II.',
+  ],
+  note:
+    'La duración total será establecida por la coordinación académica y podrá ajustarse desde la configuración del curso.',
+};
+
+export const PORTFOLIO_DEFAULT = {
+  name: 'Por completar por la coordinación',
+  title: 'Docente ambiental',
+  specialty: '',
+  education: '',
+  experience: '',
+  quote: 'Formar para proteger: cada decisión técnica bien fundamentada es una acción a favor de los ecosistemas.',
+};

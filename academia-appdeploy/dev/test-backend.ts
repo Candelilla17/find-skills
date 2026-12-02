@@ -219,6 +219,132 @@ await test('un participante nuevo sin actividad no es marcado en línea tras la 
   assert.equal(row.online, true, 'recién unido cuenta como en línea');
 });
 
+
+await test('contenido incluye la bienvenida y el programa del prototipo', async () => {
+  const r = await call('GET', '/api/contenido');
+  assert.match(r.data.welcome.title, /conocimiento/);
+  assert.equal(r.data.welcome.orientations.length, 5);
+});
+
+await test('calendario: solo administración crea eventos y la validación rechaza fechas inexistentes', async () => {
+  const impossible = await call('POST', '/api/admin/calendario', { body: { date: '2026-02-30', type: 'sesion', title: 'Clase' }, token: OWNER });
+  assert.equal(impossible.status, 400);
+  const noAdmin = await call('POST', '/api/admin/calendario', { body: { date: '2026-12-10', type: 'sesion', title: 'Sesión de campo' }, token: STAFF });
+  assert.equal(noAdmin.status, 403);
+  const anon = await call('POST', '/api/admin/calendario', { body: { date: '2026-12-10', type: 'sesion', title: 'Sesión de campo' } });
+  assert.equal(anon.status, 401);
+  const ok = await call('POST', '/api/admin/calendario', { body: { date: '2026-12-10', time: '09:30', type: 'sesion', title: 'Sesión de campo', detail: 'Puesto fronterizo' }, token: OWNER });
+  assert.equal(ok.status, 201);
+  const list = await call('GET', '/api/calendario');
+  assert.equal(list.status, 200, 'el calendario es público para participantes');
+  assert.ok(list.data.events.some((e: any) => e.title === 'Sesión de campo'));
+  const del = await call('DELETE', `/api/admin/calendario/${ok.data.evento.id}`, { token: OWNER });
+  assert.equal(del.status, 200);
+  const again = await call('DELETE', `/api/admin/calendario/${ok.data.evento.id}`, { token: OWNER });
+  assert.equal(again.status, 404);
+});
+
+await test('repositorio: solo enlaces https y la administración publica recursos', async () => {
+  const httpOnly = await call('POST', '/api/admin/recursos', { body: { title: 'Guía de patrullaje', kind: 'PDF', module: 1, url: 'http://ejemplo.org/guia.pdf' }, token: OWNER });
+  assert.equal(httpOnly.status, 400);
+  const script = await call('POST', '/api/admin/recursos', { body: { title: 'Guía de patrullaje', kind: 'PDF', module: 1, url: 'javascript:alert(1)' }, token: OWNER });
+  assert.equal(script.status, 400);
+  const badModule = await call('POST', '/api/admin/recursos', { body: { title: 'Guía de patrullaje', kind: 'PDF', module: 7, url: 'https://ejemplo.org/guia.pdf' }, token: OWNER });
+  assert.equal(badModule.status, 400);
+  const anon = await call('POST', '/api/admin/recursos', { body: { title: 'Guía de patrullaje', kind: 'PDF', module: 1, url: 'https://ejemplo.org/guia.pdf' } });
+  assert.equal(anon.status, 401);
+  const ok = await call('POST', '/api/admin/recursos', { body: { title: 'Guía de patrullaje', kind: 'PDF', module: 1, url: 'https://ejemplo.org/guia.pdf', description: 'Procedimientos' }, token: OWNER });
+  assert.equal(ok.status, 201);
+  const list = await call('GET', '/api/recursos');
+  assert.ok(list.data.resources.some((r: any) => r.title === 'Guía de patrullaje'));
+  const del = await call('DELETE', `/api/admin/recursos/${ok.data.recurso.id}`, { token: OWNER });
+  assert.equal(del.status, 200);
+});
+
+await test('clases grabadas: el video debe ser https y la fecha es opcional', async () => {
+  const insecure = await call('POST', '/api/admin/clases', { body: { title: 'Clase de legislación', module: 1, url: 'http://video.example/clase' }, token: OWNER });
+  assert.equal(insecure.status, 400);
+  const ok = await call('POST', '/api/admin/clases', { body: { title: 'Clase de legislación', module: 1, url: 'https://youtu.be/abc123XYZ' }, token: OWNER });
+  assert.equal(ok.status, 201);
+  assert.equal(ok.data.clase.date, null);
+  const list = await call('GET', '/api/clases');
+  assert.ok(list.data.recordings.some((c: any) => c.title === 'Clase de legislación'));
+  const del = await call('DELETE', `/api/admin/clases/${ok.data.clase.id}`, { token: OWNER });
+  assert.equal(del.status, 200);
+});
+
+await test('foro: solo participantes publican; no expone identificadores y la administración modera', async () => {
+  const anon = await call('GET', '/api/foro');
+  assert.equal(anon.status, 403);
+  const empty = await call('POST', '/api/foro', { body: { studentId, text: '   ' } });
+  assert.equal(empty.status, 400);
+  const sub = await call('POST', '/api/subscriptions', { body: { entity_type: 'foro', entity_id: 'general', connection_id: 'conn-foro' } });
+  assert.equal(sub.status, 200);
+  sent.length = 0;
+  const post = await call('POST', '/api/foro', { body: { studentId, text: '¿Cómo se documenta una tala no autorizada?' } });
+  assert.equal(post.status, 201);
+  assert.equal(post.data.post.authorId, undefined);
+  assert.ok(!JSON.stringify(post.data).includes(studentId), 'ninguna respuesta del foro contiene el identificador');
+  const delivered = sent.find((s) => s.payload?.payload?.entity_type === 'foro');
+  assert.ok(delivered, 'la publicación llega a las conexiones del foro');
+  assert.deepEqual(delivered!.ids, ['conn-foro']);
+  const list = await call('GET', '/api/foro', { query: { studentId } });
+  assert.ok(list.data.posts.some((p: any) => p.id === post.data.post.id));
+  const adminList = await call('GET', '/api/admin/foro', { token: OWNER });
+  assert.equal(adminList.status, 200);
+  const del = await call('DELETE', `/api/admin/foro/${post.data.post.id}`, { token: OWNER });
+  assert.equal(del.status, 200);
+  const after = await call('GET', '/api/foro', { query: { studentId } });
+  assert.ok(!after.data.posts.some((p: any) => p.id === post.data.post.id), 'la moderación borra la publicación');
+  const studentDelete = await call('DELETE', `/api/admin/foro/${post.data.post.id}`, { token: STAFF });
+  assert.equal(studentDelete.status, 403);
+});
+
+await test('portafolio: visible para todos y editable solo por administración', async () => {
+  const def = await call('GET', '/api/portafolio');
+  assert.equal(def.status, 200);
+  assert.match(def.data.portafolio.quote, /Formar para proteger/);
+  const anon = await call('POST', '/api/admin/portafolio', { body: { name: 'Dra. Ana Morales', title: 'Especialista' } });
+  assert.equal(anon.status, 401);
+  const incomplete = await call('POST', '/api/admin/portafolio', { body: { name: 'Ana' }, token: OWNER });
+  assert.equal(incomplete.status, 400);
+  const ok = await call('POST', '/api/admin/portafolio', { body: { name: 'Dra. Ana Morales', title: 'Especialista en áreas protegidas', education: 'Licenciatura en Ciencias Ambientales', experience: 'Patrullajes y vigilancia territorial', quote: 'La evidencia protege.' }, token: OWNER });
+  assert.equal(ok.status, 200);
+  const pub = await call('GET', '/api/portafolio');
+  assert.equal(pub.data.portafolio.name, 'Dra. Ana Morales');
+});
+
+await test('equipo: el propietario invita a un administrador y el invitado acepta con su cuenta', async () => {
+  const list = await call('GET', '/api/admin/equipo', { token: OWNER });
+  assert.equal(list.status, 200);
+  assert.ok(list.data.members.some((m: any) => m.userId === 'owner-1' && m.role === 'owner'));
+  assert.equal((await call('GET', '/api/admin/equipo', { token: STAFF })).status, 403);
+  const badEmail = await call('POST', '/api/admin/equipo/invitar', { body: { email: 'no-es-correo', role: 'admin' }, token: OWNER });
+  assert.equal(badEmail.status, 400);
+  const staffRole = await call('POST', '/api/admin/equipo/invitar', { body: { email: 'colega@example.com', role: 'staff' }, token: OWNER });
+  assert.equal(staffRole.status, 400);
+  const inv = await call('POST', '/api/admin/equipo/invitar', { body: { email: 'colega@example.com', role: 'admin' }, token: OWNER });
+  assert.equal(inv.status, 201);
+  assert.ok(inv.data.joinUrl.includes('#/unirse'));
+  const code = /appdeploy_invite=([A-Z0-9]+)/.exec(inv.data.joinUrl)?.[1] ?? '';
+  assert.ok(code.length >= 6, 'la invitación entrega un código');
+  const wrongAccount = await call('POST', '/api/equipo/aceptar', { body: { code }, token: STAFF });
+  assert.equal(wrongAccount.status, 400, 'otra cuenta no puede usar la invitación');
+  const accepted = await call('POST', '/api/equipo/aceptar', { body: { code }, token: 'colega-token' });
+  assert.equal(accepted.status, 200);
+  assert.equal(accepted.data.role, 'admin');
+  assert.equal((await call('GET', '/api/admin/resumen', { token: 'colega-token' })).status, 200, 'el nuevo administrador entra al centro de mando');
+  const reuse = await call('POST', '/api/equipo/aceptar', { body: { code }, token: 'colega-token' });
+  assert.equal(reuse.status, 400, 'una invitación no se usa dos veces');
+  const escalate = await call('POST', '/api/admin/equipo/invitar', { body: { email: 'otra@example.com', role: 'admin' }, token: 'colega-token' });
+  assert.equal(escalate.status, 403, 'un administrador no invita a otro administrador');
+  const removed = await call('POST', '/api/admin/equipo/quitar', { body: { userId: 'colega-1' }, token: OWNER });
+  assert.equal(removed.status, 200);
+  assert.equal((await call('GET', '/api/admin/resumen', { token: 'colega-token' })).status, 403, 'quitado del equipo pierde el acceso');
+  const lastOwner = await call('POST', '/api/admin/equipo/quitar', { body: { userId: 'owner-1' }, token: OWNER });
+  assert.equal(lastOwner.status, 400, 'siempre queda un propietario');
+});
+
 console.log(`\nResultado backend: ${passed} de ${passed + failures.length} pruebas correctas`);
 if (failures.length) {
   console.log('Fallidas:', failures.join(' | '));

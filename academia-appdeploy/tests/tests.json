@@ -39,62 +39,69 @@
     "expected": "The result shows 'Aprobada' with 100/100 and 'Módulo 2' is no longer locked."
   },
   {
-    "name": "Administrador ve la actividad de un estudiante en tiempo real",
+    "name": "Administrador ve la actividad en tiempo real y los visitantes no ven datos de estudiantes",
     "viewport": "desktop",
     "covers": [
       "admin sign-in with owner role",
       "realtime admin dashboard",
       "live activity feed",
-      "student presence"
+      "visitor route guard for the admin area"
     ],
-    "description": "Actor A (propietario) mira el centro de mando mientras Actor B (estudiante) guarda una reflexión; la actividad aparece sin recargar.",
+    "description": "Un visitante sin sesión no ve el panel; el propietario mira el centro de mando mientras un estudiante guarda una reflexión y la actividad aparece sin recargar.",
     "setup": [
       "Actor B enters the class as 'María Gómez'"
     ],
     "steps": [
+      "Actor C (visitor, no session) opens '#/admin' and confirms it says 'Acceso restringido' with no student names",
       "Actor A opens '#/admin' and presses 'Iniciar sesión' with the owner account",
       "Actor A confirms the table lists 'María Gómez' with the status 'En línea'",
       "Actor B opens 'Módulo 2', writes a reflection in the first unit and presses 'Guardar reflexión'",
       "Actor A keeps the 'Centro de mando' page open without reloading"
     ],
-    "expected": "Actor A sees 'envió una reflexión' in 'Actividad en vivo' and the 'En vivo' indicator stays active."
+    "expected": "Actor C sees no student data; Actor A sees 'envió una reflexión' in 'Actividad en vivo' and the 'En vivo' indicator stays active."
   },
   {
-    "name": "Chat en vivo entre estudiantes y administración",
+    "name": "Calendario, foro y chat en vivo entre estudiantes y administración",
     "viewport": "desktop",
     "covers": [
-      "student chat section",
-      "admin chat section",
-      "realtime chat delivery in both directions"
+      "academic calendar published by admin and live for students",
+      "student forum posts with moderation",
+      "student and admin chat in realtime"
     ],
-    "description": "Actor B (estudiante) queda en el chat; Actor A (administración) publica un anuncio y B lo recibe sin recargar. Luego B responde y A lo ve en vivo.",
+    "description": "Actor B (estudiante) mantiene abiertos el calendario, el foro y el chat. Actor A (administración) publica una actividad, modera una publicación y escribe en el chat; B recibe cada cambio sin recargar.",
     "setup": [
       "Actor B enters the class as 'Carlos Ruiz'"
     ],
     "steps": [
-      "Actor B opens 'Chat de la clase' and keeps the page open",
-      "Actor A opens '#/admin/chat' with the owner account and writes 'Revisen el Módulo 2' then presses 'Enviar'",
-      "Actor B waits without reloading",
-      "Actor B writes 'Recibido, gracias' and presses 'Enviar'",
-      "Actor A keeps the chat page open without reloading"
+      "Actor B opens 'Calendario' and keeps the page open",
+      "Actor A opens '#/admin/calendario' and publishes an 'Evaluación' titled 'Evaluación del Módulo 1' for 2026-12-15",
+      "Actor B sees the new activity without reloading",
+      "Actor B opens 'Foro', writes '¿Qué prueba documenta una tala?' and presses 'Publicar aporte'",
+      "Actor A opens '#/admin/foro' and presses 'Eliminar publicación' on that post",
+      "Actor B sees the post disappear without reloading",
+      "Actor A writes 'Revisen el Módulo 2' in '#/admin/chat' and presses 'Enviar'",
+      "Actor B sees the message in 'Chat de la clase' without reloading"
     ],
-    "expected": "Both actors see both messages in the chat; the administration message is labeled 'Administración'."
+    "expected": "Each change appears live for Actor B; the administration message is labeled 'Administración' and the moderated post is removed."
   },
   {
-    "name": "Visitantes no acceden al centro de mando ni al chat sin ingresar",
+    "name": "Invitación al equipo de administración y permisos del personal",
     "viewport": "mobile",
     "covers": [
-      "admin route guard for anonymous visitors",
-      "student route guard without session",
-      "name validation on entry"
+      "team invitation by the owner",
+      "invitation acceptance with the invited account",
+      "staff without admin role denied",
+      "team removal"
     ],
-    "description": "Un visitante sin sesión no ve datos de estudiantes ni el chat; el nombre demasiado corto no permite entrar.",
+    "description": "El propietario invita a un colega por correo; el colega acepta con su cuenta y entra al centro de mando; un miembro del personal sin rol queda fuera.",
     "steps": [
-      "Open '#/admin' without signing in",
-      "Confirm the page says 'Acceso restringido' and shows no student names",
-      "Open '#/clase/chat' in a new session",
-      "Confirm the entry page appears and the 'Entrar a la clase' button is disabled with the name 'A'"
+      "Actor A (owner) opens '#/admin/equipo' and enters 'colega@example.com' in 'Correo electrónico'",
+      "Actor A presses 'Crear invitación' and copies the invitation link",
+      "Actor C (staff account) opens '#/admin' and sees 'Sin permisos'",
+      "Actor B (colleague account) opens the invitation link and presses 'Aceptar invitación'",
+      "Actor B opens '#/admin' and sees 'Avance en tiempo real'",
+      "Actor A opens '#/admin/equipo' and sees 'Colega Docente' in the team list"
     ],
-    "expected": "No student data or chat messages are visible to the visitor, and the entry button stays disabled for a one-letter name."
+    "expected": "Actor B becomes an administrator through the invitation, Actor C is denied, and Actor A sees the new member listed."
   }
 ]

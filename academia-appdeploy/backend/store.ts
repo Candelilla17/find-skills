@@ -3,6 +3,7 @@
 import { db } from '@appdeploy/sdk';
 import { DEFAULT_CONFIG } from './content';
 import { emptyProgress, type ProgressRecord } from './logic';
+import type { PortfolioRecord } from './collections';
 
 export type StudentRecord = { id: string; name: string; joinedAt: number; lastSeenAt: number; tag: string };
 export type ChatMessage = {
@@ -123,4 +124,51 @@ export async function listMessages(limit: number): Promise<ChatMessage[]> {
     nextToken = res.nextToken;
   }
   return out.sort((a, b) => a.createdAt - b.createdAt).slice(-limit);
+}
+
+/* ---------- Colecciones del aula (calendario, repositorio, clases, foro) ---------- */
+
+export async function insertRecord(table: string, rec: { id: string }): Promise<void> {
+  const [ok] = await db.tx.add(table, [rec]);
+  if (!ok) throw new Error('No se pudo guardar el registro.');
+}
+
+/** Lista hasta `max` registros. Lee como máximo MAX_PAGES páginas de LIST_PAGE. */
+export async function listRecords<T extends { id: string }>(table: string, max: number): Promise<T[]> {
+  const out: T[] = [];
+  let nextToken: string | undefined;
+  for (let page = 0; page < MAX_PAGES && out.length < max; page++) {
+    const res = await db.list<T>(table, { limit: LIST_PAGE, nextToken });
+    for (const item of res.items) {
+      out.push({ ...(item as object), id: String(item.id) } as unknown as T);
+    }
+    if (!res.nextToken) break;
+    nextToken = res.nextToken;
+  }
+  return out.slice(0, max);
+}
+
+export async function getRecord<T>(table: string, id: string): Promise<T | null> {
+  const [rec] = await db.get<T>(table, [id], { consistent: true });
+  return rec ?? null;
+}
+
+/** Borra un registro. Devuelve false si no existía. */
+export async function deleteRecord(table: string, id: string): Promise<boolean> {
+  const existing = await getRecord(table, id);
+  if (!existing) return false;
+  await db.delete(table, [id]);
+  return true;
+}
+
+const PORTFOLIO = 'portafolio';
+
+export async function getPortfolio(): Promise<PortfolioRecord | null> {
+  return getRecord<PortfolioRecord>(PORTFOLIO, 'main');
+}
+
+export async function savePortfolio(p: PortfolioRecord): Promise<void> {
+  await db.tx.add(PORTFOLIO, [{ id: 'main', ...p }]);
+  const [ok] = await db.update(PORTFOLIO, [{ id: 'main', record: { id: 'main', ...p } }]);
+  if (!ok) throw new Error('No se pudo guardar el portafolio.');
 }

@@ -22,9 +22,72 @@ export type Scenario = {
 };
 export type Contenido = {
   course: { name: string; duration: string; passMark: number; simPass: number };
+  welcome: { title: string; body: string; orientations: string[]; note: string };
   modules: ModuleContent[];
   scenarios: Scenario[];
 };
+
+export type ModuleTarget = 0 | 1 | 2;
+
+export type EventType = 'sesion' | 'evaluacion' | 'actividad';
+export type CalendarEvent = {
+  id: string;
+  date: string;
+  time: string | null;
+  type: EventType;
+  title: string;
+  detail: string;
+  createdAt: number;
+};
+
+export type ResourceKind = 'PDF' | 'Video' | 'Word' | 'Excel' | 'Audio' | 'Enlace web';
+export type Resource = {
+  id: string;
+  title: string;
+  kind: ResourceKind;
+  module: ModuleTarget;
+  url: string;
+  description: string;
+  createdAt: number;
+};
+
+export type Recording = {
+  id: string;
+  title: string;
+  module: ModuleTarget;
+  url: string;
+  date: string | null;
+  createdAt: number;
+};
+
+export type Post = {
+  id: string;
+  authorTag: string;
+  authorName: string;
+  authorRole: 'student' | 'admin';
+  text: string;
+  createdAt: number;
+};
+
+export type Portfolio = {
+  name: string;
+  title: string;
+  specialty: string;
+  education: string;
+  experience: string;
+  quote: string;
+  updatedAt: number;
+};
+
+export type TeamMember = {
+  userId: string;
+  role: string;
+  scopes: string[];
+  source: string;
+  name: string | null;
+  email: string | null;
+};
+export type Team = { ladder: string[]; members: TeamMember[] };
 
 export type ProgressRecord = {
   units: string[];

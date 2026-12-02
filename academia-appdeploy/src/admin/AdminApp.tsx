@@ -1,11 +1,26 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { auth } from '@appdeploy/client';
-import { Activity as ActivityIcon, LayoutDashboard, LogIn, LogOut, MessageSquare, Settings, ShieldAlert } from 'lucide-react';
+import {
+  Activity as ActivityIcon,
+  CalendarDays,
+  GraduationCap,
+  Users,
+  Library,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  MessageSquare,
+  Settings,
+  ShieldAlert,
+  Video,
+  Flag,
+} from 'lucide-react';
 import { Api, SUBSCRIBE, errorMessage } from '../lib/api';
 import { useLiveFeed, useLiveStatus, type LiveStatus } from '../lib/live';
 import type { AdminSummary, CourseConfig, StudentRow } from '../lib/types';
 import type { AdminSection } from '../lib/route';
 import { CentroPage, ChatPage, ConfigPage } from './pages';
+import { CalendarioAdmin, ClasesAdmin, EquipoAdmin, ForoAdmin, PortafolioAdmin, RecursosAdmin } from './gestion';
 
 export type FeedItem = { id: string; at: number; text: string };
 
@@ -183,9 +198,27 @@ function AdminConsole({ section, onSignOut }: { section: AdminSection; onSignOut
 
   const nav: { key: AdminSection; href: string; label: string; icon: ReactElement }[] = [
     { key: 'centro', href: '#/admin', label: 'Centro de mando', icon: <LayoutDashboard size={18} aria-hidden="true" /> },
+    { key: 'calendario', href: '#/admin/calendario', label: 'Calendario', icon: <CalendarDays size={18} aria-hidden="true" /> },
+    { key: 'recursos', href: '#/admin/recursos', label: 'Repositorio', icon: <Library size={18} aria-hidden="true" /> },
+    { key: 'clases', href: '#/admin/clases', label: 'Clases grabadas', icon: <Video size={18} aria-hidden="true" /> },
+    { key: 'foro', href: '#/admin/foro', label: 'Foro', icon: <Flag size={18} aria-hidden="true" /> },
     { key: 'chat', href: '#/admin/chat', label: 'Chat de la clase', icon: <MessageSquare size={18} aria-hidden="true" /> },
+    { key: 'portafolio', href: '#/admin/portafolio', label: 'Portafolio docente', icon: <GraduationCap size={18} aria-hidden="true" /> },
+    { key: 'equipo', href: '#/admin/equipo', label: 'Equipo', icon: <Users size={18} aria-hidden="true" /> },
     { key: 'config', href: '#/admin/config', label: 'Configuración', icon: <Settings size={18} aria-hidden="true" /> },
   ];
+
+  const titles: Record<AdminSection, string> = {
+    centro: 'Avance en tiempo real',
+    calendario: 'Calendario académico',
+    recursos: 'Repositorio de enlaces',
+    clases: 'Clases grabadas',
+    foro: 'Moderación del foro',
+    chat: 'Chat de la clase',
+    portafolio: 'Portafolio docente',
+    equipo: 'Equipo de administración',
+    config: 'Configuración',
+  };
 
   const liveLabel = live === 'live' ? 'EN VIVO' : live === 'connecting' ? 'CONECTANDO' : 'SIN CONEXIÓN';
 
@@ -227,7 +260,7 @@ function AdminConsole({ section, onSignOut }: { section: AdminSection; onSignOut
           <header className="a-top">
             <div>
               <p className="a-eyebrow">{ctx.summary.config.courseName}</p>
-              <h1>{section === 'centro' ? 'Avance en tiempo real' : section === 'chat' ? 'Chat de la clase' : 'Configuración'}</h1>
+              <h1>{titles[section]}</h1>
             </div>
             <span className={`a-live ${live}`} role="status">
               <span className="a-pulse" aria-hidden="true" /> {liveLabel}
@@ -235,7 +268,13 @@ function AdminConsole({ section, onSignOut }: { section: AdminSection; onSignOut
           </header>
 
           {section === 'centro' && <CentroPage />}
+          {section === 'calendario' && <CalendarioAdmin />}
+          {section === 'recursos' && <RecursosAdmin />}
+          {section === 'clases' && <ClasesAdmin />}
+          {section === 'foro' && <ForoAdmin />}
           {section === 'chat' && <ChatPage />}
+          {section === 'portafolio' && <PortafolioAdmin />}
+          {section === 'equipo' && <EquipoAdmin />}
           {section === 'config' && <ConfigPage />}
         </main>
       </div>

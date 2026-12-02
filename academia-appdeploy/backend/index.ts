@@ -1,6 +1,7 @@
-import { router, json, error, requireAuth, requireRole } from '@appdeploy/sdk';
+import { router, json, error, requireAuth, requireRole, type RouterRoutes } from '@appdeploy/sdk';
 
-import { MODULES, SCENARIOS, SIM_PASS } from './content';
+import { MODULES, SCENARIOS, SIM_PASS, WELCOME } from './content';
+import { extraRoutes } from './extra-routes';
 import { addSubscription, notifySubscribers, removeSubscriptions } from './realtime-subscribers';
 import {
   applyQuiz,
@@ -34,7 +35,9 @@ import {
 /* Entidades en tiempo real. El canal de administración nunca es público. */
 const CHAT_KEY = 'chat:general';
 const ADMIN_KEY = 'admin:dashboard';
-const PUBLIC_SUBSCRIPTIONS = new Set([CHAT_KEY]);
+const FORO_KEY = 'foro:general';
+const CALENDARIO_KEY = 'calendario:general';
+const PUBLIC_SUBSCRIPTIONS = new Set([CHAT_KEY, FORO_KEY, CALENDARIO_KEY]);
 const PING_THROTTLE_MS = 20_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -51,6 +54,7 @@ async function findStudent(id: string | undefined): Promise<StudentRecord | null
 function publicContent(config: CourseConfig) {
   return {
     course: { name: config.courseName, duration: config.duration, passMark: config.passMark, simPass: SIM_PASS },
+    welcome: WELCOME,
     modules: MODULES.map((m) => ({
       id: m.id,
       title: m.title,
@@ -95,7 +99,7 @@ function parseSubscription(body: unknown) {
 
 const ADMIN_GUARD = [requireAuth(), requireRole('admin')];
 
-export const handler = router({
+const coreRoutes: RouterRoutes = {
   'GET /api/_healthcheck': [async () => json({ message: 'Success' })],
 
   /* ---------- Contenido público (sin respuestas) ---------- */
@@ -344,7 +348,7 @@ export const handler = router({
 
   'POST /api/admin/chat': [
     ...ADMIN_GUARD,
-    async ({ body, user }) => {
+    async ({ body }) => {
       const text = cleanText(bodyOf(body).text, 500);
       if (!text) return error('Escriba un mensaje (máximo 500 caracteres).', 400);
       const message = await postMessage({
@@ -358,4 +362,6 @@ export const handler = router({
       return json({ message }, 201);
     },
   ],
-});
+};
+
+export const handler = router({ ...coreRoutes, ...extraRoutes });

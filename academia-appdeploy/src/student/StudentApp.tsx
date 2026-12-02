@@ -1,5 +1,19 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { BookOpen, Crosshair, Home, LogOut, MessageCircle, Sprout, Star } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarDays,
+  Crosshair,
+  GraduationCap,
+  Home,
+  Info,
+  Library,
+  LogOut,
+  MessageCircle,
+  MessageSquare,
+  Sprout,
+  Star,
+  Video,
+} from 'lucide-react';
 import { Api, errorMessage } from '../lib/api';
 import { clearSession, readSession, type StudentSession } from '../lib/session';
 import { useLiveStatus } from '../lib/live';
@@ -7,6 +21,7 @@ import { initials } from '../lib/format';
 import type { Contenido, StudentView } from '../lib/types';
 import { StudentContext, type StudentCtx } from './context';
 import { Inicio, ModuloPage, SimulacionPage, ChatPage } from './pages';
+import { CalendarioPage, ClasesPage, DocentesPage, ForoPage, ProgramaPage, RecursosPage } from './extra-pages';
 import type { StudentSection } from '../lib/route';
 import Landing from '../views/Landing';
 
@@ -94,9 +109,15 @@ export default function StudentApp({ section, moduleId, simId }: Props) {
 
   const nav: { key: StudentSection; href: string; label: string; icon: ReactElement }[] = [
     { key: 'inicio', href: '#/clase', label: 'Inicio', icon: <Home size={18} aria-hidden="true" /> },
+    { key: 'programa', href: '#/clase/programa', label: 'Programa', icon: <Info size={18} aria-hidden="true" /> },
     { key: 'modulo', href: '#/clase/modulo/1', label: 'Módulos', icon: <BookOpen size={18} aria-hidden="true" /> },
     { key: 'simulacion', href: '#/clase/simulacion', label: 'Simulación', icon: <Crosshair size={18} aria-hidden="true" /> },
+    { key: 'calendario', href: '#/clase/calendario', label: 'Calendario', icon: <CalendarDays size={18} aria-hidden="true" /> },
+    { key: 'recursos', href: '#/clase/recursos', label: 'Repositorio', icon: <Library size={18} aria-hidden="true" /> },
+    { key: 'clases', href: '#/clase/clases', label: 'Clases', icon: <Video size={18} aria-hidden="true" /> },
+    { key: 'foro', href: '#/clase/foro', label: 'Foro', icon: <MessageSquare size={18} aria-hidden="true" /> },
     { key: 'chat', href: '#/clase/chat', label: 'Chat', icon: <MessageCircle size={18} aria-hidden="true" /> },
+    { key: 'docentes', href: '#/clase/docentes', label: 'Docentes', icon: <GraduationCap size={18} aria-hidden="true" /> },
   ];
 
   const points = view.progress.points;
@@ -155,9 +176,15 @@ export default function StudentApp({ section, moduleId, simId }: Props) {
 
           <main className="s-main" key={`${section}-${moduleId ?? ''}-${simId ?? ''}`}>
             {section === 'inicio' && <Inicio />}
+            {section === 'programa' && <ProgramaPage />}
             {section === 'modulo' && <ModuloPage moduleId={moduleId ?? 1} />}
             {section === 'simulacion' && <SimulacionPage simId={simId} />}
+            {section === 'calendario' && <CalendarioPage />}
+            {section === 'recursos' && <RecursosPage />}
+            {section === 'clases' && <ClasesPage />}
+            {section === 'foro' && <ForoPage />}
             {section === 'chat' && <ChatPage />}
+            {section === 'docentes' && <DocentesPage />}
           </main>
         </div>
 

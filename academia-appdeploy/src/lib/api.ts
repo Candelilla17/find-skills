@@ -1,12 +1,18 @@
 import { api } from '@appdeploy/client';
 import type {
   AdminSummary,
+  CalendarEvent,
   ChatMessage,
   Contenido,
   CourseConfig,
+  Portfolio,
+  Post,
   QuizResponse,
+  Recording,
+  Resource,
   StepResponse,
   StudentView,
+  Team,
 } from './types';
 
 async function get<T>(url: string, params?: Record<string, string>): Promise<T> {
@@ -16,6 +22,11 @@ async function get<T>(url: string, params?: Record<string, string>): Promise<T> 
 
 async function post<T>(url: string, body?: unknown): Promise<T> {
   const res = await api.post(url, body ?? {});
+  return res.data as T;
+}
+
+async function del<T>(url: string): Promise<T> {
+  const res = await api.delete(url);
   return res.data as T;
 }
 
@@ -49,9 +60,33 @@ export const Api = {
   adminConfig: (config: CourseConfig) => post<{ config: CourseConfig }>('/api/admin/config', config),
   adminChat: () => get<{ messages: ChatMessage[] }>('/api/admin/chat'),
   enviarAdminChat: (text: string) => post<{ message: ChatMessage }>('/api/admin/chat', { text }),
+
+  calendario: () => get<{ events: CalendarEvent[] }>('/api/calendario'),
+  recursos: () => get<{ resources: Resource[] }>('/api/recursos'),
+  clases: () => get<{ recordings: Recording[] }>('/api/clases'),
+  foro: (studentId: string) => get<{ posts: Post[] }>('/api/foro', { studentId }),
+  publicarForo: (studentId: string, text: string) => post<{ post: Post }>('/api/foro', { studentId, text }),
+  portafolio: () => get<{ portafolio: Portfolio }>('/api/portafolio'),
+
+  adminCrearEvento: (body: unknown) => post<{ evento: CalendarEvent }>('/api/admin/calendario', body),
+  adminBorrarEvento: (id: string) => del<{ ok: boolean }>(`/api/admin/calendario/${id}`),
+  adminCrearRecurso: (body: unknown) => post<{ recurso: Resource }>('/api/admin/recursos', body),
+  adminBorrarRecurso: (id: string) => del<{ ok: boolean }>(`/api/admin/recursos/${id}`),
+  adminCrearClase: (body: unknown) => post<{ clase: Recording }>('/api/admin/clases', body),
+  adminBorrarClase: (id: string) => del<{ ok: boolean }>(`/api/admin/clases/${id}`),
+  adminForo: () => get<{ posts: Post[] }>('/api/admin/foro'),
+  adminBorrarPublicacion: (id: string) => del<{ ok: boolean }>(`/api/admin/foro/${id}`),
+  adminPortafolio: (body: unknown) => post<{ portafolio: Portfolio }>('/api/admin/portafolio', body),
+  equipo: () => get<Team>('/api/admin/equipo'),
+  invitarEquipo: (email: string) =>
+    post<{ joinUrl: string; emailed: boolean; expiresAt: string }>('/api/admin/equipo/invitar', { email, role: 'admin' }),
+  quitarEquipo: (userId: string) => post<{ ok: boolean }>('/api/admin/equipo/quitar', { userId }),
+  aceptarEquipo: (code: string) => post<{ role: string | null }>('/api/equipo/aceptar', { code }),
 };
 
 export const SUBSCRIBE = {
   chat: { subPath: '/api/subscriptions', unsubPath: '/api/subscriptions/remove' },
+  foro: { subPath: '/api/subscriptions', unsubPath: '/api/subscriptions/remove' },
+  calendario: { subPath: '/api/subscriptions', unsubPath: '/api/subscriptions/remove' },
   admin: { subPath: '/api/admin/subscriptions', unsubPath: '/api/admin/subscriptions/remove' },
 };

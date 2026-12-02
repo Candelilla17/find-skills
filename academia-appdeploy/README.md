@@ -2,47 +2,66 @@
 
 Aula virtual para la formación en **legislación ambiental** y **áreas protegidas**, pensada para AppDeploy (frontend React + backend con base de datos, tiempo real y roles).
 
-## Qué incluye
+## Funciones
 
-| Para el estudiante | Para el administrador |
-|---|---|
-| Entrada por enlace: solo su nombre, **sin contraseña**. | Acceso con su cuenta de AppDeploy. El propietario recibe el rol de administrador automáticamente. |
-| Inicio con progreso, puntos y ruta del curso. | **Centro de mando** con indicadores y tabla de estudiantes que se actualiza en tiempo real. |
-| 2 módulos con 4 unidades cada uno, reflexión por unidad y evaluación de 5 preguntas. | **Actividad en vivo**: cada avance aparece sin recargar la página. |
-| Sala de simulación: 3 escenarios de decisiones con retroalimentación y acta. | **Chat** con los estudiantes, con anuncios destacados. |
-| **Chat de la clase** en tiempo real. | **Configuración**: nota mínima y datos del curso. |
+**Estudiante**
+- Entrada por enlace: solo su nombre, sin contraseña.
+- Bienvenida y programa con las unidades de ambos módulos.
+- Módulos con 4 unidades, reflexión por unidad y evaluación de 5 preguntas. El módulo 2 se habilita al aprobar el 1.
+- Sala de simulación: 3 escenarios de decisiones con retroalimentación inmediata y acta final.
+- Calendario académico, actualizado en vivo.
+- Repositorio de enlaces, con filtro por módulo.
+- Clases grabadas, con YouTube y Vimeo incrustados.
+- Foro y chat de la clase, en tiempo real.
+- Portafolio docente.
 
-El módulo 2 se habilita al aprobar el módulo 1 (calificación de 80 o más). Las respuestas correctas y las decisiones correctas de las simulaciones **solo existen en el servidor**: el navegador nunca las recibe.
+**Administración**
+- Centro de mando: indicadores, tabla de estudiantes y actividad en vivo.
+- Calendario, repositorio y clases grabadas: publicar y eliminar.
+- Moderación del foro.
+- Chat con los estudiantes; los anuncios se destacan.
+- Portafolio docente.
+- Equipo: invitar administradores por correo con roles de AppDeploy, y retirar miembros.
+- Configuración: nota mínima, nombre del curso y duración.
+
+Las respuestas correctas y las decisiones correctas de las simulaciones **solo existen en el servidor**: el navegador nunca las recibe. El foro y el chat no muestran identificadores de estudiante: cada mensaje lleva una etiqueta pública aleatoria.
 
 Los dos temas son distintos a propósito: el aula del estudiante es luminosa y cálida; el centro de mando es oscuro, técnico y denso.
 
 ## Estructura
 
 ```
-backend/          API de AppDeploy (router, base de datos, tiempo real)
-  index.ts        rutas públicas, de estudiantes y de administración
-  logic.ts        reglas del progreso (desbloqueo, calificación, puntos)
-  store.ts        acceso a la base de datos con listas acotadas
-  content.ts      módulos, evaluaciones y escenarios (con respuestas, solo servidor)
+backend/
+  index.ts          rutas principales: contenido, estudiantes, chat, suscripciones, administración
+  extra-routes.ts   calendario, repositorio, clases, foro, portafolio y equipo
+  collections.ts    validación de cada entrada (fechas, enlaces https, longitudes, rangos)
+  logic.ts          reglas del progreso: desbloqueo, calificación, puntos y simulaciones
+  store.ts          acceso a la base de datos con listas acotadas
+  content.ts        módulos, evaluaciones, escenarios, bienvenida y programa (respuestas solo en servidor)
   realtime-subscribers.ts, realtime.ts   plantilla de AppDeploy (sin cambios)
 src/
-  App.tsx         enrutador por hash y conexión única de tiempo real
-  views/Landing   entrada de estudiantes
-  student/        aula del estudiante (inicio, módulos, simulación, chat)
-  admin/          centro de mando (centro, chat, configuración)
-  components/     panel de chat compartido
-  lib/            API, tiempo real con reconexión, sesión, rutas, formato
-public/resources/ imágenes institucionales
-tests/tests.json  pruebas de AppDeploy (5 flujos, uno de sanidad)
-dev/              pruebas locales (no se despliegan)
+  App.tsx           enrutador por hash y conexión única de tiempo real
+  views/            entrada de estudiantes, aceptación de invitación al equipo
+  student/          aula: inicio, programa, módulos, simulación, calendario, repositorio,
+                    clases, foro, chat, docentes
+  admin/            panel: centro de mando, calendario, repositorio, clases, foro, chat,
+                    portafolio, equipo, configuración
+  components/       panel de chat compartido
+  lib/              API, tiempo real con reconexión, sesión, rutas, aula (lógica compartida)
+public/resources/   imágenes institucionales
+tests/tests.json    pruebas de AppDeploy (5 flujos, uno de sanidad)
+dev/                pruebas locales (no se despliegan)
 ```
 
 ## Permisos y datos
 
-- **Estudiante**: identificado por un código generado al entrar. Solo puede leer y escribir su propio avance. Puede leer el chat y escribir en él.
-- **Administrador**: rutas `/api/admin/*` protegidas con `requireAuth()` y `requireRole('admin')`. El propietario de la app cumple el rol automáticamente.
-- **Tiempo real**: el canal `admin:dashboard` solo se abre con sesión de administrador; el canal `chat:general` está abierto a participantes. Cualquier otro canal se rechaza.
-- **Límites**: listas acotadas a 1 000 registros por consulta; mensajes de hasta 500 caracteres; reflexiones de hasta 2 000.
+- **Estudiante**: se identifica con un código generado al entrar. Solo lee y escribe su propio avance. Lee y escribe en el chat y el foro.
+- **Visitante**: ve la bienvenida, el calendario, el repositorio, las clases y el portafolio. No ve datos de estudiantes ni el chat.
+- **Administración**: rutas `/api/admin/*` protegidas con `requireAuth()` y `requireRole('admin')`. El propietario cumple el rol automáticamente. Un administrador invita a otro administrador; el personal sin rol no entra.
+- **Invitaciones**: se crean con `roles.invite` y se aceptan con `roles.acceptInvite` desde la cuenta del invitado. La invitación vence a los 14 días y se usa una sola vez.
+- **Tiempo real**: `admin:dashboard` solo se abre con sesión de administrador. Los canales públicos son `chat:general`, `foro:general` y `calendario:general`. Cualquier otro canal se rechaza.
+- **Validación**: los enlaces deben ser https; las fechas deben existir; los módulos solo pueden ser 0, 1 o 2; los textos tienen longitud máxima.
+- **Límites**: 1 000 registros por consulta; mensajes de hasta 500 caracteres; publicaciones del foro de hasta 1 000; reflexiones de hasta 2 000.
 
 ## Pruebas locales
 
@@ -51,19 +70,22 @@ Las pruebas usan un doble local del SDK de AppDeploy (`dev/shims/`), así que co
 ```bash
 cd dev
 npm install
-npm run test:backend        # 14 pruebas de backend: permisos, calificación, tiempo real, chat
-npm run check               # tipos estrictos del frontend
+npm run test:backend        # 21 pruebas de backend: permisos, calificación, tiempo real, chat, foro, equipo
+npx tsc -p tsconfig.check.json   # tipos estrictos del frontend
 cd .. && npx vite build --config dev/vite.local.config.ts
 cd dev && PORT=4180 npm run serve &
 # Navegador (Playwright instalado en tu equipo):
-node e2e-academia.cjs       # 29 comprobaciones: estudiante, administrador en vivo, chat, móvil
+node e2e-academia.cjs       # 29 comprobaciones: aula, administrador en vivo, chat, móvil
+node e2e-features.cjs       # 23 comprobaciones: calendario, repositorio, clases, foro, portafolio, equipo
 ```
 
-Estado actual: **14/14 backend, tipos estrictos sin errores, 29/29 en navegador.**
+El backend se revisa con `npx tsc -p tsconfig.backend.json`. Ese chequeo muestra dos avisos de `realtime-subscribers.ts`, que es código de la plantilla de AppDeploy y no se usa en tiempo de ejecución.
+
+Estado actual: **21/21 backend, tipos del frontend sin errores, 29/29 y 23/23 en navegador.**
 
 ## Despliegue en AppDeploy
 
-**Pendiente.** Al preparar esta versión, la cuenta indicó `deploy_app_allowed: false` (acceso de despliegue vencido). Cuando se renueve el acceso:
+**Pendiente.** La cuenta indicó `deploy_app_allowed: false` (acceso de despliegue vencido). Cuando se renueve el acceso:
 
 1. Crear la app con `frontend+backend` y plantilla `react-vite`, con estos archivos.
 2. Subir las tres imágenes de `public/resources/` con el flujo de recursos de AppDeploy.
@@ -71,8 +93,10 @@ Estado actual: **14/14 backend, tipos estrictos sin errores, 29/29 en navegador.
 
 ## Limitaciones conocidas
 
-- **Sin contraseña**: cualquiera con el enlace puede entrar con un nombre. Quien conozca el identificador de un estudiante puede actuar como él. Es aceptable para un curso abierto; para evaluaciones con valor académico conviene un inicio de sesión institucional.
-- **Chat sin moderación**: solo hay límite de longitud. El administrador puede leer todo.
-- **Historial del chat**: se muestran hasta 200 mensajes, leyendo como máximo 1 000.
-- **Del prototipo original no se incluyeron** calendario, repositorio, clases grabadas, foro y gestión de usuarios y recursos. El chat reemplaza al foro. Pueden añadirse como siguiente paso.
+- **Sin contraseña para estudiantes**: quien tenga el enlace puede entrar con cualquier nombre. Quien conozca el identificador de un estudiante puede actuar como él, por eso ese identificador no aparece en ninguna respuesta pública. Para evaluaciones con valor académico conviene un inicio de sesión institucional.
+- **Archivos**: el repositorio y las clases publican enlaces. Subir archivos requiere el almacenamiento de AppDeploy, que todavía no está integrado.
+- **Moderación del chat**: solo hay límite de longitud. La administración lee todo el chat y el foro.
+- **Historial**: el chat y el foro muestran los últimos mensajes (hasta 200 y 300), leyendo como máximo 1 000.
+- **Sin límite de frecuencia**: no hay control de velocidad en publicaciones ni en inicios de sesión.
 - **Contenido jurídico**: viene del prototipo. Debe verificarse con la normativa vigente antes de usarlo en formación real.
+- **Gestión académica de estudiantes**: no hay alta ni baja de estudiantes desde el panel; cada participante entra por enlace.
